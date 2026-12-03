@@ -934,7 +934,7 @@
                         #${escaparHtml(jugador.dorsal)} ${escaparHtml(jugador.nombre)}
                     </label>
                     <label class="mb-0 ml-2">
-                        <input type="radio" name="titular${lado}" value="${id}" onchange="SeleccionarTitular('${lado}', ${id})" ${titular ? 'checked' : ''}>
+                        <input type="checkbox" class="titular-checkbox" data-lado="${lado}" data-jugador="${id}" onchange="SeleccionarTitular('${lado}', ${id})" ${titular ? 'checked' : ''}>
                         Titular
                     </label>
                 </div>`;
@@ -961,7 +961,7 @@
         ['A', 'B'].forEach(lado => {
             $('.convocado-checkbox:checked').filter((_, input) => $(input).data('lado') === lado).each((_, input) => {
                 const jugadorId = Number($(input).data('jugador'));
-                seleccion.push({ id_jugador_fk: jugadorId, lado, es_titular: $(`input[name="titular${lado}"][value="${jugadorId}"]`).is(':checked') });
+                seleccion.push({ id_jugador_fk: jugadorId, lado, es_titular: $(`.titular-checkbox[data-lado="${lado}"][data-jugador="${jugadorId}"]`).is(':checked') });
             });
             const titularesSeleccionados = seleccion.filter(jugador => jugador.lado === lado && jugador.es_titular).length;
             if (titularesSeleccionados !== 5) titularesValidos = false;
