@@ -345,6 +345,23 @@ exports.getJugadorPlantelByPair = (inscripcionId, jugadorId) => queryMYSQL(`
     WHERE id_torneo_equipo_fk = ? AND id_jugador_fk = ?
 `, [inscripcionId, jugadorId])
 
+exports.getJugadorEnOtroPlantelCategoria = (inscripcionId, jugadorId, torneoId) => queryMYSQL(`
+    SELECT otroPlantel.id
+    FROM torneos_equipos_jugadores otroPlantel
+    INNER JOIN torneos_equipos otroEquipo
+        ON otroEquipo.id = otroPlantel.id_torneo_equipo_fk
+    INNER JOIN torneos_equipos equipoActual ON equipoActual.id = ?
+    INNER JOIN torneos_categorias categoria
+        ON categoria.id = equipoActual.id_torneo_categoria_fk
+    WHERE otroPlantel.id_jugador_fk = ?
+        AND otroEquipo.id_torneo_categoria_fk = equipoActual.id_torneo_categoria_fk
+        AND otroEquipo.id <> equipoActual.id
+        AND otroPlantel.estado IN ('activo', 'suspendido')
+        AND otroEquipo.activo = 1 AND equipoActual.activo = 1
+        AND categoria.id_torneo_fk = ? AND categoria.activo = 1
+    LIMIT 1
+`, [inscripcionId, jugadorId, torneoId])
+
 exports.updateJugadorPlantel = plantel => queryMYSQL(`
     UPDATE torneos_equipos_jugadores tej
     INNER JOIN torneos_equipos te ON te.id = tej.id_torneo_equipo_fk

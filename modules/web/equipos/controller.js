@@ -31,6 +31,7 @@ exports.getListaAjax = async (req, res) => {
                     id: fila.idTorneoEquipo,
                     idEquipo: fila.idEquipo,
                     nombre: fila.nombreEquipo,
+                    escudo: fila.escudo,
                     torneo: fila.torneo,
                     temporada: fila.temporada,
                     tipoCompetencia: fila.tipoCompetencia,

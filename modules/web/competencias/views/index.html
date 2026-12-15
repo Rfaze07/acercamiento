@@ -125,6 +125,9 @@
   }
 
   .competencias-team-name {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
     color: #202630;
     font-size: 1rem;
     font-weight: 850;
@@ -132,7 +135,15 @@
   }
 
   .competencias-team-name:last-child {
+    justify-content: flex-end;
     text-align: right;
+  }
+
+  .competencias-team-name img {
+    flex: 0 0 auto;
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
   }
 
   .competencias-match-center {
@@ -193,6 +204,14 @@
     overflow-wrap: anywhere;
   }
 
+  .competencias-team-logo {
+    display: block;
+    width: 64px;
+    height: 64px;
+    margin-bottom: .65rem;
+    object-fit: contain;
+  }
+
   .competencias-team-info {
     margin-top: .45rem;
     color: #9b7428;
@@ -241,7 +260,17 @@
   }
 
   .competencias-leader-identity {
+    display: flex;
+    align-items: center;
+    gap: .6rem;
     min-width: 0;
+  }
+
+  .competencias-leader-logo {
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
   }
 
   .competencias-leader-name {
@@ -377,6 +406,16 @@
     $contenedor.append($('<div>').addClass('competencias-empty').text(mensaje));
   }
 
+  function construirEquipoPartido(partido, lado) {
+    const equipo = $('<div>').addClass('competencias-team-name');
+    const logo = partido[`escudoEquipo${lado}`];
+    if (logo) {
+      equipo.append($('<img>').attr({ src: logo, alt: `Escudo de ${partido[`equipo${lado}`] || 'equipo'}` }));
+    }
+    equipo.append($('<span>').text(partido[`equipo${lado}`] || `Equipo ${lado}`));
+    return equipo;
+  }
+
   function construirPartido(partido) {
     const estado = Number(partido.estado);
     const card = $('<article>').addClass('competencias-match');
@@ -389,7 +428,7 @@
       .text([partido.fase, partido.grupo].filter(Boolean).join(' · ') || partido.tipoCompetencia || 'Partido'));
 
     const marcador = $('<div>').addClass('competencias-match-score');
-    marcador.append($('<div>').addClass('competencias-team-name').text(partido.equipoA || 'Equipo A'));
+    marcador.append(construirEquipoPartido(partido, 'A'));
 
     const centro = $('<div>').addClass('competencias-match-center');
     if (estado === 0) {
@@ -407,7 +446,7 @@
     }
 
     marcador.append(centro);
-    marcador.append($('<div>').addClass('competencias-team-name').text(partido.equipoB || 'Equipo B'));
+    marcador.append(construirEquipoPartido(partido, 'B'));
     card.append(meta, marcador);
 
     const detalle = $('<div>').addClass('competencias-match-details');
@@ -434,6 +473,10 @@
   function construirEquipo(equipo) {
     const card = $('<article>').addClass('competencias-team');
     const encabezado = $('<header>').addClass('competencias-team-heading');
+    if (equipo.escudo) {
+      encabezado.append($('<img>').addClass('competencias-team-logo')
+        .attr({ src: equipo.escudo, alt: `Escudo de ${equipo.nombre || 'equipo'}` }));
+    }
     encabezado.append($('<h2>').text(equipo.nombre || 'Equipo'));
     encabezado.append($('<div>').addClass('competencias-team-info').text(
       [equipo.tipoCompetencia, equipo.torneo, equipo.temporada, equipo.categoria, equipo.rama]
@@ -468,6 +511,10 @@
     equiposConJugadores.forEach(equipo => {
       const card = $('<article>').addClass('competencias-player-group');
       const encabezado = $('<header>').addClass('competencias-player-heading');
+      if (equipo.escudo) {
+        encabezado.append($('<img>').addClass('competencias-team-logo')
+          .attr({ src: equipo.escudo, alt: `Escudo de ${equipo.nombre || 'equipo'}` }));
+      }
       encabezado.append($('<h2>').text(equipo.nombre || 'Equipo'));
       card.append(encabezado);
 
@@ -509,6 +556,10 @@
         jugadores.forEach((jugador, indice) => {
           const $jugador = $('<li>').addClass('competencias-leader');
           const identidad = $('<div>').addClass('competencias-leader-identity');
+          if (jugador.escudoEquipo) {
+            identidad.append($('<img>').addClass('competencias-leader-logo')
+              .attr({ src: jugador.escudoEquipo, alt: `Escudo de ${jugador.equipo || 'equipo'}` }));
+          }
           identidad.append($('<div>').addClass('competencias-leader-name').text(
             `${String(indice + 1).padStart(2, '0')} · ${jugador.jugador || 'Jugador'}`
           ));

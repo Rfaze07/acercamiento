@@ -64,6 +64,9 @@
   }
 
   .detalle-equipo {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
     color: #202630;
     font-size: clamp(1rem, 3vw, 1.5rem);
     font-weight: 850;
@@ -71,7 +74,15 @@
   }
 
   .detalle-equipo:last-child {
+    justify-content: flex-end;
     text-align: right;
+  }
+
+  .detalle-equipo-logo {
+    flex: 0 0 auto;
+    width: 52px;
+    height: 52px;
+    object-fit: contain;
   }
 
   .detalle-resultado {
@@ -102,12 +113,22 @@
   }
 
   .detalle-tabla h2 {
+    display: flex;
+    align-items: center;
+    gap: .65rem;
     margin: 0;
     border-bottom: 1px solid #edf0f3;
     padding: 1rem 1.15rem;
     color: #202630;
     font-size: 1rem;
     font-weight: 800;
+  }
+
+  .detalle-tabla-logo {
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    object-fit: contain;
   }
 
   .detalle-tabla .table-responsive {
@@ -164,6 +185,16 @@
     .detalle-equipos {
       gap: .45rem;
     }
+
+    .detalle-equipo-logo {
+      width: 34px;
+      height: 34px;
+    }
+
+    .detalle-tabla-logo {
+      width: 28px;
+      height: 28px;
+    }
   }
 </style>
 {% endblock %}
@@ -178,9 +209,9 @@
 
   <section class="detalle-marcador" aria-live="polite">
     <div class="detalle-equipos">
-      <div class="detalle-equipo" id="lblEquipoA"></div>
+      <div class="detalle-equipo"><img class="detalle-equipo-logo" id="escudoDetalleA" alt="" hidden><span id="lblEquipoA"></span></div>
       <div class="detalle-resultado" id="lblResultado">0 - 0</div>
-      <div class="detalle-equipo" id="lblEquipoB"></div>
+      <div class="detalle-equipo"><img class="detalle-equipo-logo" id="escudoDetalleB" alt="" hidden><span id="lblEquipoB"></span></div>
     </div>
     <div><span class="detalle-estado" id="lblEstado"></span></div>
     <div class="detalle-cancha mt-2" id="detalle-cancha"></div>
@@ -189,7 +220,7 @@
   <div class="row g-3">
     <div class="col-12 col-xl-6">
       <section class="detalle-tabla">
-        <h2 id="lblEquipoAHeader"></h2>
+        <h2><img class="detalle-tabla-logo" id="escudoEstadisticasA" alt="" hidden><span id="lblEquipoAHeader"></span></h2>
         <div class="table-responsive">
           <table class="table table-hover align-middle text-center">
             <thead>
@@ -202,7 +233,7 @@
     </div>
     <div class="col-12 col-xl-6">
       <section class="detalle-tabla">
-        <h2 id="lblEquipoBHeader"></h2>
+        <h2><img class="detalle-tabla-logo" id="escudoEstadisticasB" alt="" hidden><span id="lblEquipoBHeader"></span></h2>
         <div class="table-responsive">
           <table class="table table-hover align-middle text-center">
             <thead>
@@ -275,6 +306,15 @@
     return totales.PTS;
   }
 
+  function actualizarEscudo(selector, url, nombreEquipo) {
+    const imagen = $(selector);
+    if (!url) {
+      imagen.attr('src', '').attr('alt', '').prop('hidden', true);
+      return;
+    }
+    imagen.attr({ src: url, alt: `Escudo de ${nombreEquipo}` }).prop('hidden', false);
+  }
+
   async function cargarDetalle(mostrarPreloader = true) {
     try {
       if (mostrarPreloader) $('#preloaderAPP').show();
@@ -293,6 +333,8 @@
 
       $('#lblEquipoA, #lblEquipoAHeader').text(partido.equipoA || 'Equipo A');
       $('#lblEquipoB, #lblEquipoBHeader').text(partido.equipoB || 'Equipo B');
+      actualizarEscudo('#escudoDetalleA, #escudoEstadisticasA', partido.escudoEquipoA, partido.equipoA || 'Equipo A');
+      actualizarEscudo('#escudoDetalleB, #escudoEstadisticasB', partido.escudoEquipoB, partido.equipoB || 'Equipo B');
       $('#lblResultado').text(`${estadisticasA} - ${estadisticasB}`);
       $('#detalle-competencia').text(competencia || 'Partido amistoso');
       $('#detalle-cancha').text(partido.cancha ? `Cancha: ${partido.cancha}` : '');

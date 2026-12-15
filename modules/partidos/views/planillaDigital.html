@@ -15,17 +15,29 @@
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     
     <style>
+    html,
     body {
+        min-height: 100%;
+        margin: 0;
+        overflow-x: hidden;
+    }
+
+    body {
+        min-height: 100vh;
+        min-height: 100dvh;
+        overflow-y: auto;
         background: #000;
         color: #fff;
         font-family: 'Arial', sans-serif;
     }
 
     .planilla-container {
-        height: 100vh;
+        min-height: 100vh;
+        min-height: 100dvh;
+        height: auto;
         background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
         padding: 10px;
-        overflow: hidden;
+        overflow: visible;
     }
 
     /* Header con tanteador */
@@ -37,9 +49,68 @@
         box-shadow: 0 4px 16px rgba(0,0,0,0.3);
     }
 
+    .planilla-tabs {
+        margin: 0 0 10px;
+        border-bottom-color: rgba(255,255,255,0.2);
+    }
+
+    .planilla-tabs .nav-link {
+        color: #d7e1eb;
+        border-color: transparent;
+        white-space: nowrap;
+    }
+
+    .planilla-tabs .nav-link:hover,
+    .planilla-tabs .nav-link.active {
+        color: #fff;
+        background: #263b52;
+        border-color: rgba(255,255,255,0.2) rgba(255,255,255,0.2) #263b52;
+    }
+
+    .partido-tab-panel {
+        padding: 12px;
+        border: 1px solid rgba(255,255,255,0.15);
+        border-radius: 8px;
+        background: rgba(16,25,35,0.7);
+    }
+
+    .partido-tab-panel h4 {
+        margin-bottom: 12px;
+        font-weight: 700;
+    }
+
+    .partido-tab-panel .table {
+        color: #f4f6f8;
+        margin-bottom: 0;
+    }
+
+    .stats-team-card + .stats-team-card {
+        margin-top: 16px;
+    }
+
+    @media (max-width: 575.98px) {
+        .planilla-tabs {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            overflow-y: hidden;
+        }
+
+        .planilla-tabs .nav-item {
+            flex: 0 0 auto;
+        }
+    }
+
     .team-score {
         text-align: center;
         color: #fff;
+    }
+
+    .team-logo {
+        display: block;
+        width: clamp(24px, 5vw, 56px);
+        height: clamp(24px, 5vw, 56px);
+        margin: 0 auto 3px;
+        object-fit: contain;
     }
 
     .team-name {
@@ -102,10 +173,14 @@
 
     /* Columnas de jugadores */
     .players-column {
-        height: calc(100vh - 140px);
+        height: auto;
+        max-height: calc(100vh - 250px);
+        max-height: calc(100dvh - 250px);
+        min-height: 160px;
         overflow-y: auto;
-        padding: 0 10px;
-        padding-bottom: 120px;
+        overflow-x: hidden;
+        padding: 0 10px 1rem;
+        -webkit-overflow-scrolling: touch;
     }
 
     .team-header {
@@ -125,6 +200,184 @@
 
     .team-header.visitante {
         background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+    }
+
+    .convocatoria-panel {
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 14px;
+        background: #101923 !important;
+        box-shadow: 0 12px 30px rgba(0,0,0,0.22);
+    }
+
+    .convocatoria-panel .card-body {
+        padding: 1rem;
+    }
+
+    .convocatoria-panel-heading,
+    .convocatoria-team-heading,
+    .convocatoria-player-row,
+    .convocatoria-player-main,
+    .convocatoria-player-actions {
+        display: flex;
+        align-items: center;
+    }
+
+    .convocatoria-panel-heading,
+    .convocatoria-team-heading,
+    .convocatoria-player-row {
+        justify-content: space-between;
+        gap: 0.75rem;
+    }
+
+    .convocatoria-panel-heading {
+        margin-bottom: 0.9rem;
+    }
+
+    .convocatoria-panel-heading h4,
+    .convocatoria-team-heading h5 {
+        margin: 0;
+        font-weight: 800;
+    }
+
+    .convocatoria-panel-heading p {
+        margin: 0.25rem 0 0;
+        color: #b6c0ca;
+    }
+
+    .convocatoria-team-card {
+        height: 100%;
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 12px;
+        padding: 0.85rem;
+        background: rgba(255,255,255,0.035);
+    }
+
+    .convocatoria-team-heading {
+        margin-bottom: 0.75rem;
+    }
+
+    .convocatoria-team-heading small {
+        color: #b6c0ca;
+    }
+
+    .convocatoria-busqueda {
+        position: relative;
+        margin-bottom: 0.6rem;
+    }
+
+    .convocatoria-busqueda i {
+        position: absolute;
+        top: 50%;
+        left: 0.75rem;
+        color: #778594;
+        transform: translateY(-50%);
+    }
+
+    .convocatoria-busqueda input {
+        padding-left: 2rem;
+    }
+
+    .convocatoria-list {
+        max-height: 45vh;
+        max-height: min(45vh, 500px);
+        overflow-y: auto;
+        padding-right: 0.15rem;
+    }
+
+    .convocatoria-player-row {
+        margin-bottom: 0.4rem;
+        border: 1px solid rgba(255,255,255,0.09);
+        border-radius: 9px;
+        padding: 0.55rem 0.65rem;
+        background: rgba(255,255,255,0.04);
+        transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .convocatoria-player-row.is-selected {
+        border-color: rgba(243,156,18,0.75);
+        background: rgba(243,156,18,0.1);
+    }
+
+    .convocatoria-player-main {
+        min-width: 0;
+        gap: 0.65rem;
+    }
+
+    .convocatoria-player-main input {
+        flex: 0 0 auto;
+        width: 18px;
+        height: 18px;
+        accent-color: #f39c12;
+    }
+
+    .convocatoria-player-identity {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        gap: 0.6rem;
+    }
+
+    .convocatoria-player-name {
+        overflow-wrap: anywhere;
+        font-weight: 700;
+    }
+
+    .convocatoria-dorsal {
+        flex: 0 0 auto;
+        min-width: 3.1rem;
+        border-radius: 999px;
+        padding: 0.25rem 0.45rem;
+        background: rgba(255,255,255,0.1);
+        color: #fff;
+        font-size: 0.75rem;
+        font-weight: 800;
+        text-align: center;
+        white-space: nowrap;
+    }
+
+    .convocatoria-dorsal.sin-dorsal {
+        background: rgba(231,76,60,0.18);
+        color: #ffb4ad;
+    }
+
+    .convocatoria-player-actions {
+        flex: 0 0 auto;
+        gap: 0.65rem;
+    }
+
+    .convocatoria-titular {
+        margin: 0;
+        color: #d3dae0;
+        font-size: 0.82rem;
+        white-space: nowrap;
+    }
+
+    .convocatoria-titular input {
+        margin-right: 0.2rem;
+        accent-color: #27ae60;
+    }
+
+    .convocatoria-empty {
+        border: 1px dashed rgba(255,255,255,0.18);
+        border-radius: 9px;
+        padding: 1.2rem 0.75rem;
+        color: #c1c9d0;
+        text-align: center;
+    }
+
+    .convocatoria-actions {
+        display: flex;
+        justify-content: center;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin-top: 1rem;
+    }
+
+    .convocatoria-footnote {
+        margin: 0.85rem 0 0;
+        color: #aab4be;
+        font-size: 0.82rem;
+        text-align: center;
     }
 
     .player-item {
@@ -160,13 +413,6 @@
     .btn-sustitucion {
         float: right;
         margin-top: 3px;
-    }
-
-    #opcionesLocal,
-    #opcionesVisitante {
-        max-height: 35vh;
-        overflow-y: auto;
-        padding: 0 5px;
     }
 
     .player-item:hover {
@@ -218,13 +464,15 @@
     .player-stats {
         font-size: 0.9rem;
         color: #f1c40f;
-        clear: both;
         margin-top: 2px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
     }
 
     .player-stats span {
         display: inline-block;
-        margin-right: 8px;
+        margin: 0;
         background: rgba(0,0,0,0.3);
         padding: 2px 6px;
         border-radius: 4px;
@@ -370,14 +618,13 @@
         .action-buttons { grid-template-columns: repeat(3, 1fr); gap: 4px; max-width: 100%; }
         
         /* Jugadores MINI: solo puntos y faltas */
-        .player-stats span:not(.stat-puntos):not(.stat-faltas) { display: none !important; }
         .player-item { padding: 2px 4px 3px 4px; min-height: 30px; margin: 2px 0; }
         .player-number { font-size: 0.9rem; width: 24px; line-height: 24px; margin-right: 4px; }
         .player-name { font-size: 0.6rem; margin-bottom: 0px; line-height: 1; }
-        .player-stats { font-size: 0.55rem; margin-top: 1px; }
+        .player-stats { font-size: 0.55rem; margin-top: 1px; gap: 2px; }
         .player-stats span { margin-right: 3px; padding: 1px 3px; }
         .team-header { padding: 3px; margin-bottom: 3px; font-size: 0.65rem; }
-        .players-column { height: calc(100vh - 70px); padding: 0 2px; padding-bottom: 60px; }
+        .players-column { max-height: calc(100vh - 220px); max-height: calc(100dvh - 220px); min-height: 140px; padding: 0 2px 1rem; }
     }
 
     /* Más reducción para tablets pequeñas y móviles */
@@ -413,14 +660,13 @@
         .action-buttons { grid-template-columns: repeat(3, 1fr); gap: 4px; max-width: 100%; }
         
         /* Jugadores MINI: solo puntos y faltas */
-        .player-stats span:not(.stat-puntos):not(.stat-faltas) { display: none !important; }
         .player-item { padding: 2px 4px 3px 4px; min-height: 30px; margin: 2px 0; }
         .player-number { font-size: 0.9rem; width: 24px; line-height: 24px; margin-right: 4px; }
         .player-name { font-size: 0.6rem; margin-bottom: 0px; line-height: 1; }
-        .player-stats { font-size: 0.55rem; margin-top: 1px; }
+        .player-stats { font-size: 0.55rem; margin-top: 1px; gap: 2px; }
         .player-stats span { margin-right: 3px; padding: 1px 3px; }
         .team-header { padding: 3px; margin-bottom: 3px; font-size: 0.65rem; }
-        .players-column { height: calc(100vh - 70px); padding: 0 2px; padding-bottom: 60px; }
+        .players-column { max-height: calc(100vh - 220px); max-height: calc(100dvh - 220px); min-height: 140px; padding: 0 2px 1rem; }
     }
     
     /* Reducción extrema para móviles muy pequeños */
@@ -459,10 +705,85 @@
         .player-item { padding: 2px 3px 2px 3px; min-height: 26px; margin: 1px 0; }
         .player-number { font-size: 0.8rem; width: 20px; line-height: 20px; margin-right: 3px; }
         .player-name { font-size: 0.55rem; }
-        .player-stats { font-size: 0.5rem; }
+        .player-stats { font-size: 0.5rem; gap: 2px; }
         .player-stats span { margin-right: 2px; padding: 0px 2px; }
         .team-header { padding: 2px; margin-bottom: 2px; font-size: 0.6rem; }
-        .players-column { height: calc(100vh - 60px); padding: 0 1px; padding-bottom: 50px; }
+        .players-column { max-height: calc(100vh - 180px); max-height: calc(100dvh - 180px); min-height: 120px; padding: 0 1px 1rem; }
+        .convocatoria-panel .card-body { padding: 0.7rem; }
+        .convocatoria-team-card { padding: 0.55rem; }
+        .convocatoria-player-row { align-items: flex-start; flex-direction: column; }
+        .convocatoria-player-actions { width: 100%; justify-content: flex-end; }
+        .convocatoria-list { max-height: 38vh; }
+    }
+
+    @media (orientation: landscape) and (min-width: 560px) and (max-width: 900px) {
+        .planilla-container { padding: 4px; }
+        .header-scoreboard { padding: 4px; margin-bottom: 4px; }
+        .header-scoreboard .col-md-4 {
+            flex: 0 0 33.333333%;
+            max-width: 33.333333%;
+            padding-right: 3px;
+            padding-left: 3px;
+        }
+        .team-logo { width: 26px; height: 26px; margin-bottom: 0; }
+        .team-name { font-size: 0.68rem; line-height: 1.1; overflow-wrap: anywhere; }
+        .score-number { font-size: 1.1rem; }
+        .team-stats { margin-top: 2px; font-size: 0.62rem; }
+        .team-stats button {
+            display: inline-block !important;
+            width: auto !important;
+            margin: 2px !important;
+            padding: 3px 5px !important;
+            font-size: 0.58rem !important;
+        }
+        .timer-display { margin: 1px 0; padding: 3px 5px; font-size: 0.8rem; }
+        .period-info { margin-top: 2px; font-size: 0.65rem; }
+        .controles-partido { margin-top: 3px !important; }
+        .controles-partido .col {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+        .controles-partido .btn { margin: 0 !important; padding: 4px 7px; font-size: 0.7rem; }
+        #areaPlanilla {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr) minmax(0, 1fr);
+            gap: 4px;
+            margin-right: 0;
+            margin-left: 0;
+        }
+        #areaPlanilla > .col-md-3,
+        #areaPlanilla > .col-md-6 {
+            width: auto;
+            max-width: none;
+            min-width: 0;
+            padding-right: 0;
+            padding-left: 0;
+        }
+        .team-header { margin-bottom: 4px; padding: 4px; font-size: 0.65rem; }
+        .players-column {
+            max-height: calc(100vh - 155px);
+            max-height: calc(100dvh - 155px);
+            min-height: 130px;
+            padding: 0 3px 1rem;
+        }
+        .player-item { min-height: 0; margin: 3px 0; padding: 4px; overflow-wrap: anywhere; }
+        .player-number { width: 24px; margin-right: 4px; font-size: 0.8rem; line-height: 24px; }
+        .player-name { font-size: 0.65rem; line-height: 1.2; }
+        .player-stats { gap: 3px; font-size: 0.58rem; }
+        .player-stats span { margin: 0; padding: 2px 4px; white-space: nowrap; }
+        .actions-center { padding: 4px 2px; }
+        .actions-title { margin-bottom: 5px; font-size: 0.75rem; }
+        .selected-player-info { margin-bottom: 5px; padding: 5px; }
+        .selected-player-info h4 { font-size: 0.8rem; }
+        .selected-player-info .badge { font-size: 0.58rem; }
+        .no-player { padding: 8px; font-size: 0.72rem; }
+        .no-player i { margin-bottom: 2px !important; font-size: 1rem !important; }
+        .action-buttons { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+        .action-btn { min-height: 38px; padding: 3px 2px; font-size: 0.56rem; overflow-wrap: anywhere; }
+        .action-btn i { margin-bottom: 1px; font-size: 0.8rem; }
+        .action-btn span { line-height: 1.1; }
     }
     
 
@@ -484,6 +805,7 @@
             <!-- Equipo Local -->
             <div class="col-md-4">
                 <div class="team-score">
+                    <img class="team-logo" id="logoEquipoLocal" alt="" style="display:none;">
                     <div class="team-name" id="equipoLocal">Equipo Local</div>
                     <div class="score-number" id="scoreLocal">0</div>
                     <div class="team-stats">
@@ -507,13 +829,13 @@
                     </div>
                     <!-- Controles integrados -->
                     <div class="mt-2">
-                        <button class="btn btn-success btn-xs mr-1" id="btnIniciar" onclick="IniciarPartido()">
+                        <button class="btn btn-success btn-xs mr-1" id="btnIniciar" onclick="IniciarPartido()" disabled>
                             <i class="fa fa-play"></i>
                         </button>
                         <button class="btn btn-warning btn-xs mr-1" id="btnPausar" onclick="PausarPartido()" disabled>
                             <i class="fa fa-pause"></i>
                         </button>
-                        <button class="btn btn-primary btn-xs mr-1" id="btnSiguientePeriodo" onclick="SiguientePeriodo()">
+                        <button class="btn btn-primary btn-xs mr-1" id="btnSiguientePeriodo" onclick="SiguientePeriodo()" disabled>
                             <i class="fa fa-forward"></i>
                         </button>
                     </div>
@@ -523,6 +845,7 @@
             <!-- Equipo Visitante -->
             <div class="col-md-4">
                 <div class="team-score">
+                    <img class="team-logo" id="logoEquipoVisitante" alt="" style="display:none;">
                     <div class="team-name" id="equipoVisitante">Equipo Visitante</div>
                     <div class="score-number" id="scoreVisitante">0</div>
                     <div class="team-stats">
@@ -537,7 +860,7 @@
         </div>
         </div>
         <!-- Botones de control de partido -->
-        <div class="row mt-2">
+        <div class="row mt-2 controles-partido">
             <div class="col text-center">
                 <button id="btnComenzarPartido" class="btn btn-success mr-2" onclick="ComenzarPartido()">
                     <i class="fa fa-flag-checkered"></i> Comenzar Partido
@@ -551,21 +874,56 @@
             </div>
         </div>
 
-    <div id="panelConvocatoria" class="card bg-dark text-white my-2 d-none">
-        <div class="card-body py-2">
-            <h5>Convocatoria del partido</h5>
-            <p class="mb-2">Elegí los jugadores participantes y marcá exactamente cinco titulares por equipo.</p>
-            <div class="row">
-                <div class="col-md-6">
-                    <h6 id="tituloOpcionesLocal">Equipo A</h6>
-                    <div id="opcionesLocal"></div>
+    <div id="panelConvocatoria" class="card bg-dark text-white my-2 d-none convocatoria-panel">
+        <div class="card-body">
+            <div class="convocatoria-panel-heading">
+                <div>
+                    <h4>Convocatoria del partido</h4>
+                    <p>Seleccioná los jugadores y marcá cinco titulares por equipo.</p>
                 </div>
-                <div class="col-md-6">
-                    <h6 id="tituloOpcionesVisitante">Equipo B</h6>
-                    <div id="opcionesVisitante"></div>
+                <span class="badge badge-warning">ANTES DE COMENZAR</span>
+            </div>
+            <div id="convocatoriaEstado" class="alert alert-info py-2" role="status" aria-live="polite">
+                Seleccioná jugadores, asignales dorsal y marcá cinco titulares por equipo.
+            </div>
+            <div class="row">
+                <div class="col-lg-6 mb-3">
+                    <section class="convocatoria-team-card">
+                        <header class="convocatoria-team-heading">
+                            <div>
+                                <h5 id="tituloOpcionesLocal">Equipo A</h5>
+                                <small>Convocados: <span id="convocadosLocal">0</span> · Titulares: <span id="titularesLocal">0/5</span></small>
+                            </div>
+                            <span class="badge badge-success">LOCAL</span>
+                        </header>
+                        <label class="sr-only" for="buscarJugadoresLocal">Buscar jugador del equipo local</label>
+                        <div class="convocatoria-busqueda">
+                            <i class="fa fa-search" aria-hidden="true"></i>
+                            <input type="search" class="form-control form-control-sm" id="buscarJugadoresLocal" placeholder="Buscar jugador">
+                        </div>
+                        <div id="opcionesLocal" class="convocatoria-list" role="list"></div>
+                    </section>
+                </div>
+                <div class="col-lg-6 mb-3">
+                    <section class="convocatoria-team-card">
+                        <header class="convocatoria-team-heading">
+                            <div>
+                                <h5 id="tituloOpcionesVisitante">Equipo B</h5>
+                                <small>Convocados: <span id="convocadosVisitante">0</span> · Titulares: <span id="titularesVisitante">0/5</span></small>
+                            </div>
+                            <span class="badge badge-danger">VISITANTE</span>
+                        </header>
+                        <label class="sr-only" for="buscarJugadoresVisitante">Buscar jugador del equipo visitante</label>
+                        <div class="convocatoria-busqueda">
+                            <i class="fa fa-search" aria-hidden="true"></i>
+                            <input type="search" class="form-control form-control-sm" id="buscarJugadoresVisitante" placeholder="Buscar jugador">
+                        </div>
+                        <div id="opcionesVisitante" class="convocatoria-list" role="list"></div>
+                    </section>
                 </div>
             </div>
-            <div class="text-center mt-2">
+            <p class="convocatoria-footnote">Los dorsales asignados desde aquí se guardan solo para este partido; no modifican el dorsal del jugador en su plantel.</p>
+            <div class="convocatoria-actions">
                 <button id="btnGuardarConvocatoria" class="btn btn-success" onclick="GuardarConvocatoria()">
                     <i class="fa fa-save"></i> Guardar convocatoria
                 </button>
@@ -574,103 +932,95 @@
         </div>
     </div>
 
-    <!-- Área principal con jugadores y acciones -->
-    <div class="row" id="areaPlanilla">
-        <!-- Jugadores Equipo Local -->
-        <div class="col-md-3">
-            <div class="team-header local">
-                <span id="nombreEquipoLocal">Equipo Local</span>
-            </div>
-            <div class="players-column" id="jugadoresLocal">
-                <div class="player-section-title">En cancha</div>
-                <div id="jugadoresLocalCancha"></div>
-                <div class="player-section-title mt-2">Banco <small>(seleccioná para sustituir)</small></div>
-                <div id="jugadoresLocalBanco"></div>
-            </div>
-        </div>
-
-        <!-- Panel Central de Acciones -->
-        <div class="col-md-6">
-            <div class="actions-center">
-                <div class="actions-title">Acciones de Juego</div>
-                
-                <!-- Información del jugador seleccionado -->
-                <div id="noPlayerSelected" class="no-player">
-                    <i class="fa fa-hand-pointer fa-2x mb-3"></i><br>
-                    <strong>Selecciona un jugador para registrar estadísticas</strong>
+    <ul class="nav nav-tabs planilla-tabs d-none" id="tabsPartido" role="tablist">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="tabCarga" data-toggle="tab" data-target="#panelCarga" type="button" role="tab" aria-controls="panelCarga" aria-selected="true">
+                <i class="fa fa-clipboard-list"></i> Carga de acciones
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tabHistorial" data-toggle="tab" data-target="#panelHistorial" type="button" role="tab" aria-controls="panelHistorial" aria-selected="false">
+                <i class="fa fa-clock-rotate-left"></i> Historial
+            </button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="tabEstadisticas" data-toggle="tab" data-target="#panelEstadisticas" type="button" role="tab" aria-controls="panelEstadisticas" aria-selected="false">
+                <i class="fa fa-chart-bar"></i> Estadísticas
+            </button>
+        </li>
+    </ul>
+    <div class="tab-content" id="contenidoTabsPartido">
+        <div class="tab-pane fade show active" id="panelCarga" role="tabpanel" aria-labelledby="tabCarga">
+            <div class="row" id="areaPlanilla">
+                <div class="col-md-3">
+                    <div class="team-header local"><span id="nombreEquipoLocal">Equipo Local</span></div>
+                    <div class="players-column" id="jugadoresLocal">
+                        <div class="player-section-title">En cancha</div>
+                        <div id="jugadoresLocalCancha"></div>
+                        <div class="player-section-title mt-2">Banco <small>(seleccioná para sustituir)</small></div>
+                        <div id="jugadoresLocalBanco"></div>
+                    </div>
                 </div>
-                
-                <div id="playerSelected" class="d-none">
-                    <div class="selected-player-info">
-                        <h4 id="selectedPlayerName">Nombre del Jugador</h4>
-                        <div>
-                            <span class="badge badge-light" id="selectedPlayerNumber">#00</span>
-                            <span class="badge badge-secondary" id="selectedPlayerTeam">Equipo</span>
+                <div class="col-md-6">
+                    <div class="actions-center">
+                        <div class="actions-title">Acciones de Juego</div>
+                        <div id="noPlayerSelected" class="no-player">
+                            <i class="fa fa-hand-pointer fa-2x mb-3"></i><br>
+                            <strong>Selecciona un jugador para registrar estadísticas</strong>
+                        </div>
+                        <div id="playerSelected" class="d-none">
+                            <div class="selected-player-info">
+                                <h4 id="selectedPlayerName">Nombre del Jugador</h4>
+                                <div>
+                                    <span class="badge badge-light" id="selectedPlayerNumber">#00</span>
+                                    <span class="badge badge-secondary" id="selectedPlayerTeam">Equipo</span>
+                                </div>
+                            </div>
+                            <div class="action-buttons">
+                                <button class="action-btn puntos-1" onclick="RegistrarAccion('puntos', 1)"><i class="fa fa-plus"></i><span>1 PTS</span></button>
+                                <button class="action-btn puntos-2" onclick="RegistrarAccion('puntos', 2)"><i class="fa fa-plus"></i><span>2 PTS</span></button>
+                                <button class="action-btn puntos-3" onclick="RegistrarAccion('puntos', 3)"><i class="fa fa-plus"></i><span>3 PTS</span></button>
+                                <button class="action-btn rebote" onclick="RegistrarAccion('rebotes', 1)"><i class="fa fa-basketball-ball"></i><span>Rebote</span></button>
+                                <button class="action-btn asistencia" onclick="RegistrarAccion('asistencias', 1)"><i class="fa fa-hands-helping"></i><span>Asistencia</span></button>
+                                <button class="action-btn falta" onclick="RegistrarAccion('faltas', 1)"><i class="fa fa-exclamation-triangle"></i><span>Falta</span></button>
+                                <button class="action-btn falta" style="background: linear-gradient(135deg, #f1c40f 0%, #f39c12 100%);" onclick="RegistrarAccion('falta_tecnica', 1)"><i class="fa fa-bolt"></i><span>Falta Técnica</span></button>
+                                <button class="action-btn falta" style="background: linear-gradient(135deg, #16a085 0%, #27ae60 100%);" onclick="RegistrarAccion('falta_antideportiva', 1)"><i class="fa fa-ban"></i><span>Antideportiva</span></button>
+                                <button class="action-btn cancelar" onclick="DesseleccionarJugador()"><i class="fa fa-times"></i><span>Cancelar</span></button>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <button class="action-btn deshacer" onclick="QuitarUltimaAccion()" style="width: 100%; max-width: 300px; margin: 0 auto; display: block;">
+                                <i class="fa fa-undo"></i><span>Deshacer Última Acción</span>
+                            </button>
                         </div>
                     </div>
-                    
-                    <!-- Botones de acciones -->
-                    <div class="action-buttons">
-                        <button class="action-btn puntos-1" onclick="RegistrarAccion('puntos', 1)">
-                            <i class="fa fa-plus"></i>
-                            <span>1 PTS</span>
-                        </button>
-                        <button class="action-btn puntos-2" onclick="RegistrarAccion('puntos', 2)">
-                            <i class="fa fa-plus"></i>
-                            <span>2 PTS</span>
-                        </button>
-                        <button class="action-btn puntos-3" onclick="RegistrarAccion('puntos', 3)">
-                            <i class="fa fa-plus"></i>
-                            <span>3 PTS</span>
-                        </button>
-                        <button class="action-btn rebote" onclick="RegistrarAccion('rebotes', 1)">
-                            <i class="fa fa-basketball-ball"></i>
-                            <span>Rebote</span>
-                        </button>
-                        <button class="action-btn asistencia" onclick="RegistrarAccion('asistencias', 1)">
-                            <i class="fa fa-hands-helping"></i>
-                            <span>Asistencia</span>
-                        </button>
-                        <button class="action-btn falta" onclick="RegistrarAccion('faltas', 1)">
-                            <i class="fa fa-exclamation-triangle"></i>
-                            <span>Falta</span>
-                        </button>
-                        <button class="action-btn falta" style="background: linear-gradient(135deg, #f1c40f 0%, #f39c12 100%);" onclick="RegistrarAccion('falta_tecnica', 1)">
-                            <i class="fa fa-bolt"></i>
-                            <span>Falta Técnica</span>
-                        </button>
-                        <button class="action-btn falta" style="background: linear-gradient(135deg, #16a085 0%, #27ae60 100%);" onclick="RegistrarAccion('falta_antideportiva', 1)">
-                            <i class="fa fa-ban"></i>
-                            <span>Antideportiva</span>
-                        </button>
-                        <button class="action-btn cancelar" onclick="DesseleccionarJugador()">
-                            <i class="fa fa-times"></i>
-                            <span>Cancelar</span>
-                        </button>
-                    </div>
                 </div>
-                
-                <!-- Botón Deshacer siempre visible -->
-                <div class="mt-3">
-                    <button class="action-btn deshacer" onclick="QuitarUltimaAccion()" style="width: 100%; max-width: 300px; margin: 0 auto; display: block;">
-                        <i class="fa fa-undo"></i>
-                        <span>Deshacer Última Acción</span>
-                    </button>
+                <div class="col-md-3">
+                    <div class="team-header visitante"><span id="nombreEquipoVisitante">Equipo Visitante</span></div>
+                    <div class="players-column" id="jugadoresVisitante">
+                        <div class="player-section-title">En cancha</div>
+                        <div id="jugadoresVisitanteCancha"></div>
+                        <div class="player-section-title mt-2">Banco <small>(seleccioná para sustituir)</small></div>
+                        <div id="jugadoresVisitanteBanco"></div>
+                    </div>
                 </div>
             </div>
         </div>
-
-        <!-- Jugadores Equipo Visitante -->
-        <div class="col-md-3">
-            <div class="team-header visitante">
-                <span id="nombreEquipoVisitante">Equipo Visitante</span>
-            </div>
-            <div class="players-column" id="jugadoresVisitante">
-                <div class="player-section-title">En cancha</div>
-                <div id="jugadoresVisitanteCancha"></div>
-                <div class="player-section-title mt-2">Banco <small>(seleccioná para sustituir)</small></div>
-                <div id="jugadoresVisitanteBanco"></div>
-            </div>
+        <div class="tab-pane fade" id="panelHistorial" role="tabpanel" aria-labelledby="tabHistorial">
+            <section class="partido-tab-panel">
+                <h4>Historial de eventos</h4>
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped">
+                        <thead><tr><th>Período / tiempo</th><th>Equipo</th><th>Evento</th></tr></thead>
+                        <tbody id="historialPartido">
+                            <tr><td colspan="3" class="text-muted">Todavía no hay eventos registrados.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </div>
+        <div class="tab-pane fade" id="panelEstadisticas" role="tabpanel" aria-labelledby="tabEstadisticas">
+            <div id="estadisticasPartido"></div>
         </div>
     </div>
 </div>
@@ -755,7 +1105,8 @@
         estadisticas: {
             local: {},
             visitante: {}
-        }
+        },
+        eventos: []
     };
 
     let timerInterval = null;
@@ -766,6 +1117,11 @@
         dorsal: ''
     };
     let ultimaAccion = null;
+
+    const ActualizarPestanasPartido = () => {
+        const iniciado = ['en_curso', 'pausado', 'finalizado'].includes(partidoData.estado)
+        $('#tabsPartido').toggleClass('d-none', !iniciado)
+    }
 
     $(document).ready(async () => {
         const urlParams = new URLSearchParams(window.location.search);
@@ -784,6 +1140,12 @@
         "'": '&#39;'
     }[caracter]));
 
+    const actualizarEscudo = (selector, url, nombreEquipo) => {
+        const imagen = $(selector);
+        if (!url) return imagen.hide().attr('src', '').attr('alt', '');
+        imagen.attr({ src: url, alt: `Escudo de ${nombreEquipo}` }).show();
+    };
+
     const CargarPartido = async (id) => {
         $("#preloaderAPP").show();
         try {
@@ -798,6 +1160,8 @@
                 
                 $('#equipoLocal').text(res.data.equipoA || 'Equipo Local');
                 $('#equipoVisitante').text(res.data.equipoB || 'Equipo Visitante');
+                actualizarEscudo('#logoEquipoLocal', res.data.escudoEquipoA, res.data.equipoA || 'Equipo Local');
+                actualizarEscudo('#logoEquipoVisitante', res.data.escudoEquipoB, res.data.equipoB || 'Equipo Visitante');
                 $('#nombreEquipoLocal').text(res.data.equipoA || 'Equipo Local');
                 $('#nombreEquipoVisitante').text(res.data.equipoB || 'Equipo Visitante');
                 $('#tituloOpcionesLocal').text(res.data.equipoA || 'Equipo A');
@@ -808,6 +1172,9 @@
                 const finalizado = partidoData.estado === 'finalizado'
                 $('#btnComenzarPartido').prop('disabled', iniciado || finalizado)
                 $('#btnFinalizarPartido').prop('disabled', !iniciado)
+                $('#btnIniciar').prop('disabled', !iniciado || finalizado)
+                $('#btnSiguientePeriodo').prop('disabled', !iniciado || finalizado)
+                ActualizarPestanasPartido()
                 ActualizarInterfaz();
             } else {
                 console.error('Error en respuesta del partido:', res);
@@ -833,60 +1200,141 @@
     };
 
 
-    const cargarEstadisticasPrevias = async (partidoId) => {
-        try {
-            const res = await $.post('/partidos/obtenerEstadisticas', { id: partidoId });
-            if (res.status && Array.isArray(res.data)) {
-                partidoData.estadisticas = { local: {}, visitante: {} };
-                let puntosEquipo = { local: 0, visitante: 0 };
-                let faltasEquipoPeriodo = { local: {}, visitante: {} };
-                let maxPeriodo = 1;
-
-                res.data.forEach(ev => {
-                    if (ev.evento === 'sustitucion') return;
-                    const tipo = ev.lado === 'A' ? 'local' : ev.lado === 'B' ? 'visitante' : null;
-                    if (!tipo || !partidoData.estadisticas[tipo]) return;
-                    if (!partidoData.estadisticas[tipo][ev.id_jugador_fk]) {
-                        partidoData.estadisticas[tipo][ev.id_jugador_fk] = {
-                            puntos: 0,
-                            rebotes: 0,
-                            asistencias: 0,
-                            faltas: 0,
-                            falta_tecnica: 0,
-                            falta_antideportiva: 0
-                        };
-                    }
-                    if (ev.evento === 'puntos') {
-                        partidoData.estadisticas[tipo][ev.id_jugador_fk].puntos += Number(ev.valor || 0);
-                        puntosEquipo[tipo] += Number(ev.valor || 0);
-                    } else if (ev.evento === 'rebotes') {
-                        partidoData.estadisticas[tipo][ev.id_jugador_fk].rebotes += Number(ev.valor || 0);
-                    } else if (ev.evento === 'asistencias') {
-                        partidoData.estadisticas[tipo][ev.id_jugador_fk].asistencias += Number(ev.valor || 0);
-                    } else if (['faltas', 'falta_tecnica', 'falta_antideportiva'].includes(ev.evento)) {
-                        partidoData.estadisticas[tipo][ev.id_jugador_fk].faltas += Number(ev.valor || 0);
-                        if (ev.evento !== 'faltas') {
-                            partidoData.estadisticas[tipo][ev.id_jugador_fk][ev.evento] += Number(ev.valor || 0);
-                        }
-                        if (!faltasEquipoPeriodo[tipo][ev.periodo]) faltasEquipoPeriodo[tipo][ev.periodo] = 0;
-                        faltasEquipoPeriodo[tipo][ev.periodo] += Number(ev.valor || 0);
-                    }
-                    if (ev.periodo && ev.periodo > maxPeriodo) maxPeriodo = ev.periodo;
-                });
-
-                partidoData.scoreLocal = puntosEquipo.local;
-                partidoData.scoreVisitante = puntosEquipo.visitante;
-                partidoData.periodo = maxPeriodo;
-                partidoData.faltasLocal = faltasEquipoPeriodo.local[maxPeriodo] || 0;
-                partidoData.faltasVisitante = faltasEquipoPeriodo.visitante[maxPeriodo] || 0;
-                ActualizarInterfaz();
-                RenderizarJugadores('local');
-                RenderizarJugadores('visitante');
-            }
-        } catch (error) {
-            console.error('Error cargando estadísticas previas:', error);
+    const cargarEstadisticasPrevias = async (partidoId, preservarReloj = false) => {
+        const res = await $.post('/partidos/obtenerEstadisticas', { id: partidoId });
+        if (!res.status || !Array.isArray(res.data)) {
+            throw new Error(res.text || 'No se pudieron cargar los eventos del partido')
         }
-    };
+
+        partidoData.eventos = res.data
+        partidoData.estadisticas = { local: {}, visitante: {} }
+        const puntosEquipo = { local: 0, visitante: 0 }
+        const faltasEquipoPeriodo = { local: {}, visitante: {} }
+
+        partidoData.eventos.forEach(ev => {
+            if (ev.evento === 'sustitucion') return
+            const tipo = ev.lado === 'A' ? 'local' : ev.lado === 'B' ? 'visitante' : null
+            if (!tipo) return
+            const jugadorId = Number(ev.id_jugador_fk)
+            if (!partidoData.estadisticas[tipo][jugadorId]) {
+                partidoData.estadisticas[tipo][jugadorId] = {
+                    puntos: 0,
+                    rebotes: 0,
+                    asistencias: 0,
+                    faltas: 0,
+                    falta_tecnica: 0,
+                    falta_antideportiva: 0
+                }
+            }
+            const stats = partidoData.estadisticas[tipo][jugadorId]
+            const valor = Number(ev.valor || 0)
+            if (ev.evento === 'puntos') {
+                stats.puntos += valor
+                puntosEquipo[tipo] += valor
+            } else if (ev.evento === 'rebotes') {
+                stats.rebotes += valor
+            } else if (ev.evento === 'asistencias') {
+                stats.asistencias += valor
+            } else if (['faltas', 'falta_tecnica', 'falta_antideportiva'].includes(ev.evento)) {
+                stats.faltas += valor
+                if (ev.evento !== 'faltas') stats[ev.evento] += valor
+                if (!faltasEquipoPeriodo[tipo][ev.periodo]) faltasEquipoPeriodo[tipo][ev.periodo] = 0
+                faltasEquipoPeriodo[tipo][ev.periodo] += valor
+            }
+        })
+
+        if (partidoData.eventos.some(ev => ev.evento !== 'sustitucion')) {
+            partidoData.scoreLocal = puntosEquipo.local
+            partidoData.scoreVisitante = puntosEquipo.visitante
+        }
+        if (!preservarReloj && partidoData.eventos.length) {
+            const ultimoEvento = partidoData.eventos[partidoData.eventos.length - 1]
+            partidoData.periodo = Math.max(1, Number(ultimoEvento.periodo) || 1)
+            partidoData.tiempoRestante = Math.max(0, Number(ultimoEvento.tiempo_restante) || 0)
+        }
+        partidoData.faltasLocal = faltasEquipoPeriodo.local[partidoData.periodo] || 0
+        partidoData.faltasVisitante = faltasEquipoPeriodo.visitante[partidoData.periodo] || 0
+        ActualizarInterfaz()
+        RenderizarJugadores('local')
+        RenderizarJugadores('visitante')
+        RenderizarHistorialPartido()
+        RenderizarEstadisticasPartido()
+    }
+
+    const formatearTiempoEvento = tiempo => {
+        const segundos = Math.max(0, Number(tiempo) || 0)
+        return `${String(Math.floor(segundos / 60)).padStart(2, '0')}:${String(segundos % 60).padStart(2, '0')}`
+    }
+
+    const textoEventoPartido = evento => {
+        if (evento.evento === 'sustitucion') {
+            return `Sale ${evento.jugador || 'Jugador'} · Ingresa ${evento.jugador_entrada || 'Jugador'}`
+        }
+        const nombres = {
+            puntos: `${Number(evento.valor)} punto${Number(evento.valor) === 1 ? '' : 's'}`,
+            rebotes: 'Rebote',
+            asistencias: 'Asistencia',
+            faltas: 'Falta',
+            falta_tecnica: 'Falta técnica',
+            falta_antideportiva: 'Falta antideportiva'
+        }
+        return nombres[evento.evento] || evento.evento
+    }
+
+    const RenderizarHistorialPartido = () => {
+        const eventos = partidoData.eventos.slice().reverse()
+        if (!eventos.length) {
+            $('#historialPartido').html('<tr><td colspan="3" class="text-muted">Todavía no hay eventos registrados.</td></tr>')
+            return
+        }
+        $('#historialPartido').html(eventos.map(evento => `
+            <tr>
+                <td>${escaparHtml(ObtenerNombrePeriodo(Number(evento.periodo) || 1))} · ${formatearTiempoEvento(evento.tiempo_restante)}</td>
+                <td>${escaparHtml(evento.equipo || (evento.lado === 'A' ? partidoData.equipoLocal : evento.lado === 'B' ? partidoData.equipoVisitante : '—'))}</td>
+                <td>${escaparHtml(textoEventoPartido(evento))}</td>
+            </tr>
+        `).join(''))
+    }
+
+    const RenderizarEstadisticasPartido = () => {
+        const generarEquipo = (tipo, nombre) => {
+            const jugadores = partidoData.jugadores[tipo]
+            const totales = { puntos: 0, rebotes: 0, asistencias: 0, faltas: 0, falta_tecnica: 0, falta_antideportiva: 0 }
+            const filas = jugadores.map(jugador => {
+                const stats = partidoData.estadisticas[tipo][Number(jugador.id_jugador_fk)] || {}
+                totales.puntos += Number(stats.puntos || 0)
+                totales.rebotes += Number(stats.rebotes || 0)
+                totales.asistencias += Number(stats.asistencias || 0)
+                totales.faltas += Number(stats.faltas || 0)
+                totales.falta_tecnica += Number(stats.falta_tecnica || 0)
+                totales.falta_antideportiva += Number(stats.falta_antideportiva || 0)
+                return `<tr>
+                    <td>${escaparHtml(jugador.dorsal == null ? '—' : `#${jugador.dorsal}`)}</td>
+                    <td>${escaparHtml(jugador.nombre || 'Jugador')}</td>
+                    <td>${Number(stats.puntos || 0)}</td>
+                    <td>${Number(stats.rebotes || 0)}</td>
+                    <td>${Number(stats.asistencias || 0)}</td>
+                    <td>${Number(stats.faltas || 0)}</td>
+                    <td>${Number(stats.falta_tecnica || 0)}</td>
+                    <td>${Number(stats.falta_antideportiva || 0)}</td>
+                </tr>`
+            }).join('')
+            return `<section class="partido-tab-panel stats-team-card">
+                <h4>${escaparHtml(nombre)} <small>— ${tipo === 'local' ? partidoData.scoreLocal : partidoData.scoreVisitante} puntos</small></h4>
+                <div class="table-responsive">
+                    <table class="table table-sm table-striped">
+                        <thead><tr><th>Dorsal</th><th>Jugador</th><th>PTS</th><th>REB</th><th>AST</th><th>Faltas</th><th>Técnicas</th><th>Antideportivas</th></tr></thead>
+                        <tbody>${filas || '<tr><td colspan="8" class="text-muted">Sin jugadores convocados.</td></tr>'}</tbody>
+                        <tfoot><tr><th colspan="2">Totales</th><th>${totales.puntos}</th><th>${totales.rebotes}</th><th>${totales.asistencias}</th><th>${totales.faltas}</th><th>${totales.falta_tecnica}</th><th>${totales.falta_antideportiva}</th></tr></tfoot>
+                    </table>
+                </div>
+            </section>`
+        }
+        $('#estadisticasPartido').html(
+            generarEquipo('local', partidoData.equipoLocal || 'Equipo Local') +
+            generarEquipo('visitante', partidoData.equipoVisitante || 'Equipo Visitante')
+        )
+    }
 
     const CargarConvocatoria = async (partidoId) => {
         try {
@@ -914,37 +1362,182 @@
         }
     };
 
+    const normalizarDorsal = valor => {
+        if (valor == null || String(valor).trim() === '') return null;
+        const dorsal = Number(valor);
+        return Number.isInteger(dorsal) && dorsal >= 0 && dorsal <= 99 ? dorsal : null;
+    };
+
     const RenderizarOpcionesConvocatoria = (candidatos) => {
         const convocados = new Map(partidoData.convocatoria.map(jugador => [Number(jugador.id_jugador_fk), jugador]));
         ['A', 'B'].forEach(lado => {
-            const tipo = lado === 'A' ? 'local' : 'visitante';
-            const contenedor = tipo === 'local' ? '#opcionesLocal' : '#opcionesVisitante';
+            const contenedor = lado === 'A' ? '#opcionesLocal' : '#opcionesVisitante';
             const jugadores = candidatos.filter(jugador => jugador.lado === lado);
             if (!jugadores.length) {
-                $(contenedor).html('<div class="alert alert-warning">No hay jugadores activos en el plantel de este equipo.</div>');
+                $(contenedor).html('<div class="convocatoria-empty">No hay jugadores activos en el plantel de este equipo.</div>');
                 return;
             }
             $(contenedor).html(jugadores.map(jugador => {
                 const id = Number(jugador.id_jugador_fk);
                 const seleccionado = convocados.get(id);
+                const dorsalGuardado = seleccionado && seleccionado.dorsal != null
+                    ? seleccionado.dorsal
+                    : jugador.dorsal;
+                const dorsal = normalizarDorsal(dorsalGuardado);
                 const titular = seleccionado && Number(seleccionado.es_titular) === 1;
-                return `<div class="d-flex align-items-center justify-content-between border-bottom py-1">
-                    <label class="mb-0">
-                        <input type="checkbox" class="convocado-checkbox" data-lado="${lado}" data-jugador="${id}" ${seleccionado ? 'checked' : ''}>
-                        #${escaparHtml(jugador.dorsal)} ${escaparHtml(jugador.nombre)}
-                    </label>
-                    <label class="mb-0 ml-2">
-                        <input type="checkbox" class="titular-checkbox" data-lado="${lado}" data-jugador="${id}" onchange="SeleccionarTitular('${lado}', ${id})" ${titular ? 'checked' : ''}>
-                        Titular
-                    </label>
+                const nombre = escaparHtml(jugador.nombre || 'Jugador');
+                const idCheckbox = `convocado-${lado}-${id}`;
+                return `<div class="convocatoria-player-row ${seleccionado ? 'is-selected' : ''}"
+                    data-lado="${lado}" data-jugador="${id}" data-dorsal="${dorsal == null ? '' : dorsal}" role="listitem">
+                    <div class="convocatoria-player-main">
+                        <input id="${idCheckbox}" type="checkbox" class="convocado-checkbox" data-lado="${lado}" data-jugador="${id}" ${seleccionado ? 'checked' : ''}>
+                        <label class="sr-only" for="${idCheckbox}">Convocar a ${nombre}</label>
+                        <div class="convocatoria-player-identity">
+                            <span class="convocatoria-dorsal${dorsal == null ? ' sin-dorsal' : ''}">${dorsal == null ? 'Sin dorsal' : `#${dorsal}`}</span>
+                            <span class="convocatoria-player-name">${nombre}</span>
+                        </div>
+                    </div>
+                    <div class="convocatoria-player-actions">
+                        <button type="button" class="btn btn-sm btn-outline-warning btn-asignar-dorsal"
+                            onclick="SeleccionarDorsal('${lado}', ${id})" ${seleccionado ? '' : 'disabled'}>
+                            <i class="fa fa-hashtag"></i> ${dorsal == null ? 'Asignar dorsal' : 'Cambiar dorsal'}
+                        </button>
+                        <label class="convocatoria-titular">
+                            <input type="checkbox" class="titular-checkbox" data-lado="${lado}" data-jugador="${id}"
+                                ${titular ? 'checked' : ''} ${seleccionado ? '' : 'disabled'}>
+                            Titular
+                        </label>
+                    </div>
                 </div>`;
             }).join(''));
         });
+        ActualizarResumenConvocatoria();
+    };
+
+    const obtenerResumenLado = tipo => {
+        const filas = $(`#opciones${tipo} .convocatoria-player-row`);
+        const seleccionados = filas.filter(function() {
+            return $(this).find('.convocado-checkbox').is(':checked');
+        });
+        const dorsales = new Set();
+        let sinDorsal = 0;
+        let dorsalesDuplicados = 0;
+        seleccionados.each(function() {
+            const dorsal = normalizarDorsal($(this).attr('data-dorsal'));
+            if (dorsal == null) {
+                sinDorsal++;
+            } else if (dorsales.has(dorsal)) {
+                dorsalesDuplicados++;
+            } else {
+                dorsales.add(dorsal);
+            }
+        });
+        const titulares = seleccionados.filter(function() {
+            return $(this).find('.titular-checkbox').is(':checked');
+        }).length;
+        return { seleccionados: seleccionados.length, titulares, sinDorsal, dorsalesDuplicados };
+    };
+
+    const ActualizarResumenConvocatoria = () => {
+        const local = obtenerResumenLado('Local');
+        const visitante = obtenerResumenLado('Visitante');
+        $('#convocadosLocal').text(local.seleccionados);
+        $('#convocadosVisitante').text(visitante.seleccionados);
+        $('#titularesLocal').text(`${local.titulares}/5`);
+        $('#titularesVisitante').text(`${visitante.titulares}/5`);
+
+        const resumen = $('#convocatoriaEstado')
+            .removeClass('alert-info alert-warning alert-danger alert-success');
+        const sinDorsal = local.sinDorsal + visitante.sinDorsal;
+        const repetidos = local.dorsalesDuplicados + visitante.dorsalesDuplicados;
+        if (sinDorsal) {
+            resumen.addClass('alert-warning').text(`Asigná dorsal a los ${sinDorsal} jugador(es) seleccionado(s) que todavía no tienen uno.`);
+        } else if (repetidos) {
+            resumen.addClass('alert-danger').text('Hay dorsales repetidos dentro de un equipo. Cambiá los dorsales para continuar.');
+        } else if (local.titulares !== 5 || visitante.titulares !== 5) {
+            resumen.addClass('alert-warning').text('Marcá exactamente cinco titulares por equipo para guardar la convocatoria.');
+        } else {
+            resumen.addClass('alert-success').text('La convocatoria está lista: todos tienen dorsal y hay cinco titulares por equipo.');
+        }
+    };
+
+    const FiltrarConvocados = tipo => {
+        const texto = $(`#buscarJugadores${tipo === 'local' ? 'Local' : 'Visitante'}`).val().trim().toLocaleLowerCase();
+        $(`#opciones${tipo === 'local' ? 'Local' : 'Visitante'} .convocatoria-player-row`).each(function() {
+            const nombre = $(this).find('.convocatoria-player-name').text().toLocaleLowerCase();
+            $(this).toggle(nombre.includes(texto));
+        });
+    };
+
+    const SeleccionarDorsal = async (lado, jugadorId) => {
+        const fila = $(`.convocatoria-player-row[data-lado="${lado}"][data-jugador="${Number(jugadorId)}"]`);
+        if (!fila.find('.convocado-checkbox').is(':checked')) {
+            await Swal.fire({ icon: 'info', title: 'Seleccioná al jugador', text: 'Primero agregá al jugador a la convocatoria.' });
+            return;
+        }
+
+        const dorsalesOcupados = new Set();
+        $('.convocado-checkbox:checked').each(function() {
+            const otraFila = $(this).closest('.convocatoria-player-row');
+            if (otraFila.attr('data-lado') !== lado || Number(otraFila.attr('data-jugador')) === Number(jugadorId)) return;
+            const dorsal = normalizarDorsal(otraFila.attr('data-dorsal'));
+            if (dorsal != null) dorsalesOcupados.add(dorsal);
+        });
+        const dorsalActual = normalizarDorsal(fila.attr('data-dorsal'));
+        const resultado = await Swal.fire({
+            icon: 'question',
+            title: 'Dorsal para este partido',
+            text: `Elegí el dorsal que usará ${fila.find('.convocatoria-player-name').text()} en este encuentro.`,
+            input: 'number',
+            inputAttributes: {
+                min: '0',
+                max: '99',
+                step: '1',
+                inputmode: 'numeric',
+                pattern: '[0-9]*',
+                autocomplete: 'off'
+            },
+            inputPlaceholder: 'Ingresar dorsal (0 a 99)',
+            inputValue: dorsalActual == null ? '' : String(dorsalActual),
+            inputValidator: valor => {
+                const dorsal = normalizarDorsal(valor)
+                if (dorsal == null) return 'Ingresá un dorsal entero entre 0 y 99.'
+                if (dorsalesOcupados.has(dorsal)) return 'Ese dorsal ya está asignado a otro jugador del equipo.'
+            },
+            showCancelButton: true,
+            confirmButtonText: 'Asignar',
+            cancelButtonText: 'Cancelar'
+        });
+        if (!resultado.isConfirmed) return;
+        const dorsal = normalizarDorsal(resultado.value);
+        if (dorsal == null || dorsalesOcupados.has(dorsal)) {
+            await Swal.fire({ icon: 'warning', title: 'Dorsal no disponible', text: 'Elegí un dorsal válido que no esté asignado a otro convocado.' });
+            return;
+        }
+        fila.attr('data-dorsal', dorsal);
+        fila.find('.convocatoria-dorsal').text(`#${dorsal}`).removeClass('sin-dorsal');
+        fila.find('.btn-asignar-dorsal').html('<i class="fa fa-hashtag"></i> Cambiar dorsal');
+        ActualizarResumenConvocatoria();
     };
 
     const SeleccionarTitular = (lado, jugadorId) => {
-        $(`.convocado-checkbox[data-lado="${lado}"][data-jugador="${jugadorId}"]`).prop('checked', true);
+        const seleccionado = $(`.convocado-checkbox[data-lado="${lado}"][data-jugador="${jugadorId}"]`);
+        if (!seleccionado.is(':checked')) seleccionado.prop('checked', true).trigger('change');
+        else ActualizarResumenConvocatoria();
     };
+
+    $(document).on('change', '.convocado-checkbox', function() {
+        const fila = $(this).closest('.convocatoria-player-row');
+        const seleccionado = $(this).is(':checked');
+        fila.toggleClass('is-selected', seleccionado);
+        fila.find('.titular-checkbox').prop('disabled', !seleccionado);
+        fila.find('.btn-asignar-dorsal').prop('disabled', !seleccionado);
+        if (!seleccionado) fila.find('.titular-checkbox').prop('checked', false);
+        ActualizarResumenConvocatoria();
+    });
+    $(document).on('change', '.titular-checkbox', ActualizarResumenConvocatoria);
+    $('#buscarJugadoresLocal').on('input', () => FiltrarConvocados('local'));
+    $('#buscarJugadoresVisitante').on('input', () => FiltrarConvocados('visitante'));
 
     const MostrarConvocatoria = (mostrar) => {
         const hayConvocatoria = partidoData.convocatoria.length > 0;
@@ -953,19 +1546,45 @@
         $('#panelConvocatoria').toggleClass('d-none', !mostrarPanel);
         $('#areaPlanilla').toggleClass('d-none', mostrarPanel || !hayConvocatoria);
         $('#btnEditarConvocatoria').toggleClass('d-none', !hayConvocatoria || !puedeEditar || mostrarPanel);
+        if (mostrarPanel) ActualizarResumenConvocatoria();
     };
 
     const GuardarConvocatoria = async () => {
         const seleccion = [];
+        const dorsalesPorLado = { A: new Set(), B: new Set() };
+        const jugadoresSinDorsal = [];
+        let dorsalesRepetidos = false;
         let titularesValidos = true;
         ['A', 'B'].forEach(lado => {
-            $('.convocado-checkbox:checked').filter((_, input) => $(input).data('lado') === lado).each((_, input) => {
-                const jugadorId = Number($(input).data('jugador'));
-                seleccion.push({ id_jugador_fk: jugadorId, lado, es_titular: $(`.titular-checkbox[data-lado="${lado}"][data-jugador="${jugadorId}"]`).is(':checked') });
+            $('.convocado-checkbox:checked').filter((_, input) => $(input).attr('data-lado') === lado).each((_, input) => {
+                const jugadorId = Number($(input).attr('data-jugador'));
+                const fila = $(input).closest('.convocatoria-player-row');
+                const dorsal = normalizarDorsal(fila.attr('data-dorsal'));
+                if (dorsal == null) {
+                    jugadoresSinDorsal.push(fila.find('.convocatoria-player-name').text());
+                } else if (dorsalesPorLado[lado].has(dorsal)) {
+                    dorsalesRepetidos = true;
+                } else {
+                    dorsalesPorLado[lado].add(dorsal);
+                }
+                seleccion.push({
+                    id_jugador_fk: jugadorId,
+                    lado,
+                    dorsal,
+                    es_titular: $(`.titular-checkbox[data-lado="${lado}"][data-jugador="${jugadorId}"]`).is(':checked')
+                });
             });
             const titularesSeleccionados = seleccion.filter(jugador => jugador.lado === lado && jugador.es_titular).length;
             if (titularesSeleccionados !== 5) titularesValidos = false;
         });
+        if (jugadoresSinDorsal.length) {
+            await Swal.fire({ icon: 'warning', title: 'Faltan dorsales', text: `Asigná un dorsal para: ${jugadoresSinDorsal.join(', ')}.` });
+            return;
+        }
+        if (dorsalesRepetidos) {
+            await Swal.fire({ icon: 'warning', title: 'Dorsales repetidos', text: 'No se puede repetir un dorsal entre los jugadores del mismo equipo.' });
+            return;
+        }
         if (!titularesValidos) {
             await Swal.fire({ icon: 'warning', title: 'Convocatoria incompleta', text: 'Marcá exactamente cinco titulares por equipo.' });
             return;
@@ -1084,6 +1703,8 @@
 
         ActualizarInterfaz();
         RenderizarJugadores(equipo);
+        RenderizarHistorialPartido()
+        RenderizarEstadisticasPartido()
         GuardarEstadisticas();
     };
 
@@ -1150,9 +1771,7 @@
     };
 
     const ToggleTimer = () => {
-        if (partidoData.estado === 'detenido') {
-            IniciarPartido();
-        } else if (partidoData.estado === 'en_curso') {
+        if (partidoData.estado === 'en_curso') {
             PausarPartido();
         } else if (partidoData.estado === 'pausado') {
             IniciarPartido();
@@ -1162,6 +1781,7 @@
    
 
     const IniciarPartido = () => {
+        if (!['en_curso', 'pausado'].includes(partidoData.estado)) return
         partidoData.estado = 'en_curso';
         $('#btnIniciar').prop('disabled', true);
         $('#btnPausar').prop('disabled', false);
@@ -1170,6 +1790,7 @@
     };
 
     const PausarPartido = () => {
+        if (partidoData.estado !== 'en_curso') return
         partidoData.estado = 'pausado';
         $('#btnIniciar').prop('disabled', false);
         $('#btnPausar').prop('disabled', true);
@@ -1178,10 +1799,16 @@
     };
 
     const SiguientePeriodo = () => {
+        if (!['en_curso', 'pausado'].includes(partidoData.estado)) return
+        DetenerTimer()
+        partidoData.estado = 'pausado'
         partidoData.periodo++;
         partidoData.tiempoRestante = 600; // Reiniciar a 10 minutos
         partidoData.faltasLocal = 0;
         partidoData.faltasVisitante = 0;
+        $('#btnIniciar').prop('disabled', false);
+        $('#btnPausar').prop('disabled', true);
+        $('#timerDisplay').removeClass('running');
         ActualizarInterfaz();
     };
 
@@ -1273,6 +1900,16 @@
                 valor,
                 timestamp: Date.now()
             };
+            partidoData.eventos.push({
+                id_jugador_fk: jugadorSeleccionado.id,
+                jugador: jugadorSeleccionado.nombre,
+                equipo: jugadorSeleccionado.equipo === 'local' ? partidoData.equipoLocal : partidoData.equipoVisitante,
+                lado: jugadorSeleccionado.equipo === 'local' ? 'A' : 'B',
+                evento: estadistica,
+                valor,
+                periodo: partidoData.periodo,
+                tiempo_restante: partidoData.tiempoRestante
+            });
             AgregarEstadistica(jugadorSeleccionado.equipo, jugadorSeleccionado.id, estadistica, valor);
         } catch (error) {
             console.error('Error enviando estadística individual:', error);
@@ -1338,6 +1975,7 @@
             if (res.status) {
                 DesseleccionarJugador();
                 await CargarConvocatoria(partidoData.id);
+                await cargarEstadisticasPrevias(partidoData.id, true);
             }
         } catch (error) {
             $('#preloaderAPP').hide();
@@ -1371,23 +2009,38 @@
 
             if (!confirmacion.isConfirmed) return;
 
-            // Llamar al backend para deshacer
+            const marcadorAntes = {
+                local: partidoData.scoreLocal,
+                visitante: partidoData.scoreVisitante
+            }
+            $('#preloaderAPP').show()
             const res = await $.post('/partidos/deshacerUltimaAccion', { 
                 id_partido_fk: partidoData.id 
             });
 
             if (!res.status) {
-                Swal.fire({
+                await Swal.fire({
                     icon: 'error',
-                    title: 'Error',
+                    title: res.title || 'Error',
                     text: res.text || 'No se pudo deshacer la acción',
-                    timer: 2000
                 });
                 return;
             }
 
-            // Recargar la página para actualizar el frontend
-            Swal.fire({
+            await CargarConvocatoria(partidoData.id)
+            await cargarEstadisticasPrevias(partidoData.id, true)
+            if (res.data && res.data.evento === 'puntos') {
+                const jugador = partidoData.convocatoria.find(item => Number(item.id_jugador_fk) === Number(res.data.id_jugador_fk))
+                const lado = jugador && jugador.lado
+                const tipo = lado === 'A' ? 'local' : lado === 'B' ? 'visitante' : null
+                const quedanPuntos = tipo && partidoData.eventos.some(evento => evento.lado === lado && evento.evento === 'puntos')
+                if (tipo && !quedanPuntos) {
+                    partidoData[`score${tipo === 'local' ? 'Local' : 'Visitante'}`] = Math.max(0, marcadorAntes[tipo] - Number(res.data.valor || 0))
+                    ActualizarInterfaz()
+                    RenderizarEstadisticasPartido()
+                }
+            }
+            await Swal.fire({
                 icon: 'success',
                 title: 'Acción deshecha',
                 text: 'La última acción se ha revertido correctamente',
@@ -1395,17 +2048,17 @@
                 showConfirmButton: false,
                 toast: true,
                 position: 'top-end'
-            }).then(() => {
-                location.reload();
             });
         } catch (error) {
             console.error('Error deshaciendo acción:', error);
-            Swal.fire({
+            const respuesta = error.responseJSON || {}
+            await Swal.fire({
                 icon: 'error',
-                title: 'Error',
-                text: 'Hubo un error al deshacer la acción',
-                timer: 2000
+                title: respuesta.title || 'Error',
+                text: respuesta.text || 'Hubo un error al deshacer la acción'
             });
+        } finally {
+            $('#preloaderAPP').hide()
         }
     };
 
@@ -1425,6 +2078,9 @@
             partidoData.estado = 'en_curso';
             $("#btnComenzarPartido").prop('disabled', true);
             $("#btnFinalizarPartido").prop('disabled', false);
+            $("#btnIniciar").prop('disabled', false);
+            $("#btnSiguientePeriodo").prop('disabled', false);
+            ActualizarPestanasPartido()
             await CargarConvocatoria(partidoData.id);
             Swal.fire({ icon: 'success', title: 'Partido iniciado', timer: 1200, showConfirmButton: false });
         } catch (error) {
@@ -1452,7 +2108,11 @@
                 return;
             }
             partidoData.estado = 'finalizado';
+            DetenerTimer()
             $("#btnFinalizarPartido").prop('disabled', true);
+            $("#btnIniciar, #btnPausar, #btnSiguientePeriodo").prop('disabled', true);
+            $("#timerDisplay").removeClass('running');
+            ActualizarPestanasPartido()
             Swal.fire({ icon: 'success', title: 'Partido finalizado', timer: 1200, showConfirmButton: false });
             setTimeout(() => { window.location.href = '/partidos'; }, 1300);
         } catch (error) {
@@ -1465,13 +2125,14 @@
     
 
     const IniciarTimer = () => {
+        DetenerTimer()
         timerInterval = setInterval(() => {
             if (partidoData.tiempoRestante > 0) {
                 partidoData.tiempoRestante--;
                 ActualizarTimer();
             } else {
-                // Fin del periodo
                 DetenerTimer();
+                PausarPartido()
                 if (partidoData.periodo < 4) {
                     Swal.fire({
                         icon: 'info',
@@ -1486,7 +2147,7 @@
                         text: 'El partido ha terminado',
                         showConfirmButton: true
                     }).then(() => {
-                        FinalizarPartido();
+                        FinalizarPartidoPersonalizado();
                     });
                 }
             }

@@ -61,8 +61,12 @@
                     </select>
                 </div>
                 <div class="form-group">
-                    <label for="escudo">Enlace del escudo (opcional)</label>
-                    <input type="text" class="form-control form-control-sm" id="escudo" maxlength="200">
+                    <label for="escudo">Logo o escudo (opcional)</label>
+                    <input type="file" class="form-control-file" id="escudo" accept="image/png,image/jpeg,image/webp">
+                    <small class="form-text text-muted">PNG, JPG o WebP; máximo 5 MB. Se guardará optimizado en WebP.</small>
+                    <div class="mt-2">
+                        <img id="escudoPreview" alt="Vista previa del escudo" style="display:none;max-width:140px;max-height:140px;object-fit:contain;">
+                    </div>
                 </div>
                 <div class="form-group d-none text-center" id="actionSeccion">
                     <div class="custom-control custom-switch">
@@ -83,6 +87,16 @@
 {% block scripts %}
 <script>
     const escapar = valor => $('<div>').text(valor == null ? '' : valor).html()
+    let urlPrevisualizacionEscudo = null
+
+    const limpiarVistaPreviaEscudo = () => {
+        if (urlPrevisualizacionEscudo) URL.revokeObjectURL(urlPrevisualizacionEscudo)
+        urlPrevisualizacionEscudo = null
+    }
+
+    const mostrarVistaPreviaEscudo = url => {
+        $('#escudoPreview').attr('src', url || '').toggle(Boolean(url))
+    }
 
     const getLista = async () => {
         $('#preloaderAPP').show()
@@ -105,7 +119,7 @@
                         </div></td>
                         <td class="search">${escapar(equipo.nombre)}</td>
                         <td>${escapar(equipo.club || '—')}</td>
-                        <td>${escapar(equipo.escudo || '—')}</td>
+                        <td>${equipo.escudo ? `<img src="${escapar(equipo.escudo)}" alt="Escudo de ${escapar(equipo.nombre)}" style="width:44px;height:44px;object-fit:contain;">` : '—'}</td>
                         <td>${equipo.activo === 1 ? 'Sí' : 'No'}</td>
                     </tr>`
                 }
@@ -122,7 +136,9 @@
     }
 
     const ModalAccion = async (accion, id) => {
+        limpiarVistaPreviaEscudo()
         $('#nombre, #escudo').val('')
+        mostrarVistaPreviaEscudo('')
         $('#cmbClub').val('')
         $('#chbActivo').prop('checked', true)
         $('#actionSeccion').toggleClass('d-none', accion === 'a')
@@ -136,7 +152,7 @@
                 if (!res.status) throw new Error(res.text)
                 $('#nombre').val(res.data.nombre)
                 $('#cmbClub').val(res.data.id_club_fk || '')
-                $('#escudo').val(res.data.escudo || '')
+                mostrarVistaPreviaEscudo(res.data.escudo || '')
                 $('#chbActivo').prop('checked', res.data.activo === 1)
                 $('#modalLabel').text('Modificar equipo')
                 $('#btnAccion').off('click').on('click', () => PostRegistro('m', id))
@@ -153,17 +169,23 @@
     const PostRegistro = async (accion, id) => {
         $('#preloaderAPP').show()
         try {
-            const body = {
-                nombre: $('#nombre').val(),
-                id_club_fk: $('#cmbClub').val(),
-                escudo: $('#escudo').val()
-            }
+            const body = new FormData()
+            body.append('nombre', $('#nombre').val())
+            body.append('id_club_fk', $('#cmbClub').val())
+            const archivoEscudo = $('#escudo')[0].files[0]
+            if (archivoEscudo) body.append('escudo', archivoEscudo)
             const url = accion === 'a' ? '/equipos/alta' : '/equipos/modificar'
             if (accion === 'm') {
-                body.id = id
-                body.activo = $('#chbActivo').prop('checked') ? 1 : 0
+                body.append('id', id)
+                body.append('activo', $('#chbActivo').prop('checked') ? 1 : 0)
             }
-            const res = await $.post(url, body)
+            const res = await $.ajax({
+                url,
+                method: 'POST',
+                data: body,
+                processData: false,
+                contentType: false
+            })
             await MostrarSwalSinPreloader(res.title, res.text, res.icon)
             if (res.status) {
                 CerrarModal()
@@ -171,7 +193,8 @@
             }
         } catch (error) {
             console.error(error)
-            await MostrarSwalSinPreloader('Error', 'No se pudo guardar el equipo.', 'error')
+            const mensaje = error.responseJSON && error.responseJSON.text
+            await MostrarSwalSinPreloader('Error', mensaje || 'No se pudo guardar el equipo.', 'error')
         } finally {
             $('#preloaderAPP').hide()
         }
@@ -210,11 +233,20 @@
     const CerrarModal = () => {
         $('#modal').modal('hide')
         $('#actionSeccion').addClass('d-none')
+        limpiarVistaPreviaEscudo()
         $('#nombre, #escudo').val('')
+        mostrarVistaPreviaEscudo('')
         $('#cmbClub').val('')
         $('#chbActivo').prop('checked', false)
     }
 
+    $('#escudo').on('change', function () {
+        limpiarVistaPreviaEscudo()
+        const archivo = this.files[0]
+        if (!archivo) return mostrarVistaPreviaEscudo('')
+        urlPrevisualizacionEscudo = URL.createObjectURL(archivo)
+        mostrarVistaPreviaEscudo(urlPrevisualizacionEscudo)
+    })
     $('#txtFiltro').on('input', Filtrar)
     $('#btnNuevo').on('click', () => ModalAccion('a'))
     $(document).ready(async () => {
