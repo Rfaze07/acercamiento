@@ -32,7 +32,8 @@
         <thead>
             <tr>
                 <th scope="col">Acciones</th>
-                <th scope="col">Jugador</th>
+                <th scope="col">Nombre</th>
+                <th scope="col">Apellido</th>
                 <th scope="col">Equipo histórico</th>
                 <th scope="col">Dorsal histórico</th>
                 <th scope="col">Activo</th>
@@ -51,8 +52,12 @@
             </div>
             <div class="modal-body">
                 <div class="form-group">
-                    <label for="nombre">Nombre del jugador</label>
+                    <label for="nombre">Nombre</label>
                     <input type="text" class="form-control form-control-sm" id="nombre" maxlength="40">
+                </div>
+                <div class="form-group">
+                    <label for="apellido">Apellido</label>
+                    <input type="text" class="form-control form-control-sm" id="apellido" maxlength="40">
                 </div>
                 <div class="form-group">
                     <label for="cmbEquipo">Equipo histórico (opcional)</label>
@@ -106,18 +111,19 @@
                             {% endif %}
                         </div></td>
                         <td class="search">${escapar(jugador.nombre)}</td>
+                        <td class="search">${escapar(jugador.apellido || '—')}</td>
                         <td>${escapar(jugador.equipo || '—')}</td>
                         <td>${jugador.dorsal == null ? '—' : Number(jugador.dorsal)}</td>
                         <td>${jugador.activo === 1 ? 'Sí' : 'No'}</td>
                     </tr>`
                 }
             } else {
-                html = `<tr><td colspan="5">${escapar(res.text || 'No existen registros cargados')}</td></tr>`
+                html = `<tr><td colspan="6">${escapar(res.text || 'No existen registros cargados')}</td></tr>`
             }
             $('#tablaDatos tbody').html(html)
         } catch (error) {
             console.error(error)
-            $('#tablaDatos tbody').html('<tr><td colspan="5">No se pudo cargar la lista de jugadores.</td></tr>')
+            $('#tablaDatos tbody').html('<tr><td colspan="6">No se pudo cargar la lista de jugadores.</td></tr>')
         } finally {
             $('#preloaderAPP').hide()
         }
@@ -125,6 +131,7 @@
 
     const ModalAccion = async (accion, id) => {
         $('#nombre').val('')
+        $('#apellido').val('')
         $('#dorsal').val(0)
         $('#cmbEquipo').val('')
         $('#chbActivo').prop('checked', true)
@@ -138,6 +145,7 @@
                 const res = await $.post('/jugadores/getByIdAjax', { id })
                 if (!res.status) throw new Error(res.text)
                 $('#nombre').val(res.data.nombre)
+                $('#apellido').val(res.data.apellido || '')
                 $('#dorsal').val(res.data.dorsal == null ? 0 : res.data.dorsal)
                 $('#cmbEquipo').val(res.data.id_equipo_fk || '')
                 $('#chbActivo').prop('checked', res.data.activo === 1)
@@ -158,6 +166,7 @@
         try {
             const body = {
                 nombre: $('#nombre').val(),
+                apellido: $('#apellido').val(),
                 id_equipo_fk: $('#cmbEquipo').val(),
                 dorsal: $('#dorsal').val()
             }
@@ -214,6 +223,7 @@
         $('#modal').modal('hide')
         $('#actionSeccion').addClass('d-none')
         $('#nombre').val('')
+        $('#apellido').val('')
         $('#dorsal').val(0)
         $('#cmbEquipo').val('')
         $('#chbActivo').prop('checked', false)

@@ -16,6 +16,7 @@ router.post("/torneos/getByIdAjax", auth, checkAcceso("c"), controller.getByIdAj
 router.post("/torneos/alta", auth, checkAcceso("a"), controller.postAlta)
 router.post("/torneos/modificar", auth, checkAcceso("m"), controller.postModificar)
 router.post("/torneos/eliminar", auth, checkAcceso("b"), controller.postEliminar)
+router.get("/torneos/:id/organizacion/plantel/:idEquipo", auth, checkAcceso("c"), controller.getPlantel)
 router.get("/torneos/:id/organizacion", auth, checkAcceso("c"), controller.getOrganizacion)
 router.post("/torneos/:id/organizacion/datos", auth, checkAcceso("c"), controller.getOrganizacionAjax)
 router.post("/torneos/:id/organizacion/:entidad/:accion", auth, permisoOrganizacion, controller.organizacionAction)

@@ -45,6 +45,21 @@
     line-height: 1.02;
     letter-spacing: -.04em;
   }
+  .home-hero-heading {
+    display: flex;
+    align-items: center;
+    gap: clamp(.75rem, 3vw, 2rem);
+  }
+  .home-hero-copy {
+    flex: 1;
+    min-width: 0;
+  }
+  .home-hero-logo {
+    flex: 0 0 auto;
+    width: clamp(7rem, 18vw, 12rem);
+    height: auto;
+    object-fit: contain;
+  }
   .home-hero p {
     max-width: 650px;
     color: rgba(255,255,255,.78);
@@ -91,6 +106,9 @@
   .empty-state { padding: 1.6rem; border: 1px dashed #d7dce2; border-radius: 1rem; color: #687381; background: rgba(255,255,255,.75); }
   @media (max-width: 575.98px) {
     .home-hero-content { padding: 3rem 1rem 4rem; }
+    .home-hero h1 { font-size: clamp(1.8rem, 7vw, 2.4rem); }
+    .home-hero-heading { align-items: stretch; flex-direction: column; gap: 1rem; }
+    .home-hero-logo { order: -1; align-self: center; width: clamp(5rem, 24vw, 7rem); }
     .home-stats { margin-top: -1.25rem; }
     .home-section { margin: 2.5rem auto; }
     .home-section-heading { align-items: start; flex-direction: column; }
@@ -102,12 +120,17 @@
 {% block content %}
 <section class="home-hero">
   <div class="home-hero-content">
-    <span class="home-kicker">Club Social y Deportivo La Emilia</span>
-    <h1>El básquet se vive en comunidad.</h1>
+    <div class="home-hero-heading">
+      <div class="home-hero-copy">
+        <span class="home-kicker">Club Social y Deportivo La Emilia</span>
+        <h1>El básquet se vive en comunidad.</h1>
+      </div>
+      <img class="home-hero-logo" src="/img/logo.png" alt="Logo de Básquet La Emilia">
+    </div>
     <p>Conocé la actividad del club: sus competencias, equipos, resultados y las historias que nos unen dentro y fuera de la cancha.</p>
     <div class="home-hero-actions">
-      <a href="/web/partidos" class="btn btn-primary">Ver partidos</a>
-      <a href="/web/equipos" class="btn btn-outline-light">Conocer los equipos</a>
+      <a href="/web/competencias" class="btn btn-primary">Ver competencias</a>
+      <a href="/web/noticias" class="btn btn-outline-light">Ver noticias</a>
     </div>
   </div>
 </section>

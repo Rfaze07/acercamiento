@@ -12,7 +12,6 @@
 <ul class="nav nav-tabs mb-3" role="tablist">
     <li class="nav-item"><a class="nav-link active" data-toggle="tab" href="#tabCategorias" role="tab">Categorías</a></li>
     <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tabInscripciones" role="tab">Equipos participantes</a></li>
-    <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tabPlanteles" role="tab">Planteles</a></li>
     <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tabFases" role="tab">Fases</a></li>
     <li class="nav-item"><a class="nav-link" data-toggle="tab" href="#tabGrupos" role="tab">Grupos</a></li>
 </ul>
@@ -115,62 +114,6 @@
             <table class="table table-sm table-hover">
                 <thead><tr><th>Acciones</th><th>Categoría</th><th>Equipo</th><th>Nombre de inscripción</th><th>Estado</th><th>Jugadores</th></tr></thead>
                 <tbody id="tablaInscripciones"></tbody>
-            </table>
-        </div>
-    </section>
-
-    <section class="tab-pane fade" id="tabPlanteles" role="tabpanel">
-        <p class="text-muted">El plantel y los dorsales pertenecen a la inscripción del equipo en este torneo.</p>
-        {% if permisos.a == 1 || permisos.m == 1 %}
-        <form id="formPlantel" class="border rounded p-3 mb-3">
-            <input type="hidden" name="id">
-            <h5 id="tituloPlantel">Agregar jugador al plantel</h5>
-            <div class="form-row">
-                <div class="form-group col-md-4">
-                    <label for="plantelInscripcion">Equipo inscripto</label>
-                    <select class="form-control form-control-sm selectpicker" id="plantelInscripcion" name="id_torneo_equipo_fk" required></select>
-                </div>
-                <div class="form-group col-md-4">
-                    <label for="plantelJugador">Jugador</label>
-                    <select class="form-control form-control-sm selectpicker" id="plantelJugador" name="id_jugador_fk" required></select>
-                </div>
-                <div class="form-group col-md-2">
-                    <label for="plantelDorsal">Dorsal</label>
-                    <input class="form-control form-control-sm" id="plantelDorsal" name="dorsal" type="number" min="0" max="99">
-                </div>
-                <div class="form-group col-md-2">
-                    <label for="plantelEstado">Estado</label>
-                    <select class="form-control form-control-sm selectpicker" id="plantelEstado" name="estado">
-                        <option value="activo">Activo</option>
-                        <option value="suspendido">Suspendido</option>
-                        <option value="baja">Baja</option>
-                    </select>
-                </div>
-                <div class="form-group col-md-3">
-                    <label for="plantelFechaAlta">Fecha de alta</label>
-                    <input class="form-control form-control-sm" id="plantelFechaAlta" name="fecha_alta" type="date">
-                </div>
-                <div class="form-group col-md-3">
-                    <label for="plantelFechaBaja">Fecha de baja</label>
-                    <input class="form-control form-control-sm" id="plantelFechaBaja" name="fecha_baja" type="date">
-                </div>
-                <div class="form-group col-md-6">
-                    <label for="plantelObservaciones">Observaciones</label>
-                    <input class="form-control form-control-sm" id="plantelObservaciones" name="observaciones" maxlength="500">
-                </div>
-            </div>
-            <button type="submit" class="btn btn-sm btn-success">Guardar jugador</button>
-            <button type="button" class="btn btn-sm btn-secondary" onclick="limpiarFormulario('formPlantel')">Cancelar</button>
-        </form>
-        {% endif %}
-        <div class="form-group col-md-5 px-0">
-            <label for="filtroPlantel">Ver plantel de</label>
-            <select class="form-control form-control-sm selectpicker" id="filtroPlantel"></select>
-        </div>
-        <div class="table-responsive">
-            <table class="table table-sm table-hover">
-                <thead><tr><th>Acciones</th><th>Jugador</th><th>Dorsal</th><th>Estado</th><th>Fechas</th><th>Observaciones</th></tr></thead>
-                <tbody id="tablaPlantel"></tbody>
             </table>
         </div>
     </section>
@@ -299,9 +242,6 @@
     const escapar = valor => $('<div>').text(valor == null ? '' : valor).html()
     const formatoRama = { masculina: 'Masculina', femenina: 'Femenina', mixta: 'Mixta', no_aplica: 'No aplica' }
     const formatoEstadoInscripcion = { pendiente: 'Pendiente', confirmado: 'Confirmado', rechazado: 'Rechazado', retirado: 'Retirado' }
-    const formatoEstadoPlantel = { activo: 'Activo', baja: 'Baja', suspendido: 'Suspendido' }
-
-    const opcionLabel = (label, text) => `${label}${text ? ` · ${text}` : ''}`
     const actualizarSelect = (selector, items, placeholder, value, label) => {
         const $select = $(selector)
         const opciones = [`<option value="">${escapar(placeholder)}</option>`]
@@ -314,9 +254,6 @@
     const cargarCombos = () => {
         actualizarSelect('#inscripcionCategoria, #faseCategoria', organizacion.categorias, 'Seleccione una categoría', item => item.id, item => item.nombre)
         actualizarSelect('#inscripcionEquipo', organizacion.equipos, 'Seleccione un equipo', item => item.id, item => item.nombre)
-        actualizarSelect('#plantelInscripcion, #filtroPlantel', organizacion.inscripciones, 'Seleccione una inscripción',
-            item => item.id, item => `${item.categoria} · ${item.nombre_inscripcion || item.equipo}`)
-        actualizarSelect('#plantelJugador', organizacion.jugadores, 'Seleccione un jugador', item => item.id, item => item.nombre)
         actualizarSelect('#grupoFase', organizacion.fases, 'Seleccione una fase', item => item.id, item => `${item.categoria} · ${item.nombre}`)
         actualizarSelect('#asignacionGrupo', organizacion.grupos, 'Seleccione un grupo', item => item.id, item => `${item.categoria} · ${item.fase} · ${item.nombre}`)
         actualizarInscripcionesPorGrupo()
@@ -359,10 +296,12 @@
         let html = ''
         for (const item of organizacion.inscripciones) {
             html += `<tr>
-                <td>${botones(
-                    {% if permisos.m == 1 %}botonEditar(`editarInscripcion(${Number(item.id)})`){% else %}''{% endif %},
-                    {% if permisos.b == 1 %}botonEliminar('inscripcion', item.id){% else %}''{% endif %}
-                )}<button type="button" class="btn btn-sm btn-info ml-1" title="Administrar plantel" onclick="verPlantel(${Number(item.id)})"><i class="fa fa-users"></i></button></td>
+                <td><div class="d-flex flex-nowrap align-items-center" style="gap:4px;white-space:nowrap;">
+                    <a class="btn btn-sm btn-info text-nowrap" href="/torneos/${torneoId}/organizacion/plantel/${Number(item.id)}"><i class="fa fa-users"></i></a>
+                    {% if permisos.b == 1 %}
+                    <button type="button" class="btn btn-sm btn-danger" title="Eliminar" onclick="eliminarRegistro('inscripcion',${Number(item.id)})"><i class="fa fa-trash-alt"></i><span class="sr-only">Eliminar</span></button>
+                    {% endif %}
+                </div></td>
                 <td>${escapar(item.categoria)}</td><td>${escapar(item.equipo)}</td>
                 <td>${escapar(item.nombre_inscripcion || '—')}</td>
                 <td>${formatoEstadoInscripcion[item.estado] || escapar(item.estado)}</td>
@@ -370,25 +309,6 @@
             </tr>`
         }
         $('#tablaInscripciones').html(html || filaVacia(6))
-    }
-
-    const pintarPlantel = () => {
-        const inscripcionId = Number($('#filtroPlantel').val())
-        const jugadores = organizacion.planteles.filter(item => Number(item.id_torneo_equipo_fk) === inscripcionId)
-        let html = ''
-        for (const item of jugadores) {
-            const fechas = [item.fecha_alta, item.fecha_baja].filter(Boolean).join(' - ') || '—'
-            html += `<tr>
-                <td>${botones(
-                    {% if permisos.m == 1 %}botonEditar(`editarPlantel(${Number(item.id)})`){% else %}''{% endif %},
-                    {% if permisos.b == 1 %}botonEliminar('plantel', item.id){% else %}''{% endif %}
-                )}</td>
-                <td>${escapar(item.jugador)}</td><td>${item.dorsal == null ? '—' : Number(item.dorsal)}</td>
-                <td>${formatoEstadoPlantel[item.estado] || escapar(item.estado)}</td>
-                <td>${escapar(fechas)}</td><td>${escapar(item.observaciones || '—')}</td>
-            </tr>`
-        }
-        $('#tablaPlantel').html(html || filaVacia(6))
     }
 
     const pintarFases = () => {
@@ -437,7 +357,6 @@
     const pintar = () => {
         pintarCategorias()
         pintarInscripciones()
-        pintarPlantel()
         pintarFases()
         pintarGrupos()
         actualizarInscripcionesPorGrupo()
@@ -468,7 +387,6 @@
         const titulos = {
             formCategoria: ['tituloCategoria', 'Nueva categoría'],
             formInscripcion: ['tituloInscripcion', 'Inscribir equipo'],
-            formPlantel: ['tituloPlantel', 'Agregar jugador al plantel'],
             formFase: ['tituloFase', 'Nueva fase'],
             formGrupo: ['tituloGrupo', 'Nuevo grupo']
         }
@@ -539,40 +457,6 @@
         $('#tituloCategoria').text('Modificar categoría')
     }
 
-    const editarInscripcion = id => {
-        const item = organizacion.inscripciones.find(row => Number(row.id) === id)
-        if (!item) return
-        const form = $('#formInscripcion')
-        form.find('[name=id]').val(item.id)
-        form.find('[name=id_torneo_categoria_fk]').selectpicker('val', item.id_torneo_categoria_fk).prop('disabled', true).selectpicker('refresh')
-        form.find('[name=id_equipo_fk]').selectpicker('val', item.id_equipo_fk).prop('disabled', true).selectpicker('refresh')
-        form.find('[name=nombre_inscripcion]').val(item.nombre_inscripcion)
-        form.find('[name=estado]').selectpicker('val', item.estado)
-        form.find('[name=observaciones]').val(item.observaciones)
-        $('#tituloInscripcion').text('Modificar inscripción')
-    }
-
-    const verPlantel = id => {
-        $('a[href="#tabPlanteles"]').tab('show')
-        $('#filtroPlantel').selectpicker('val', id).trigger('change')
-        $('#plantelInscripcion').selectpicker('val', id)
-    }
-
-    const editarPlantel = id => {
-        const item = organizacion.planteles.find(row => Number(row.id) === id)
-        if (!item) return
-        const form = $('#formPlantel')
-        form.find('[name=id]').val(item.id)
-        form.find('[name=id_torneo_equipo_fk]').selectpicker('val', item.id_torneo_equipo_fk).prop('disabled', true).selectpicker('refresh')
-        form.find('[name=id_jugador_fk]').selectpicker('val', item.id_jugador_fk).prop('disabled', true).selectpicker('refresh')
-        form.find('[name=dorsal]').val(item.dorsal)
-        form.find('[name=estado]').selectpicker('val', item.estado)
-        form.find('[name=fecha_alta]').val(item.fecha_alta)
-        form.find('[name=fecha_baja]').val(item.fecha_baja)
-        form.find('[name=observaciones]').val(item.observaciones)
-        $('#tituloPlantel').text('Modificar jugador del plantel')
-    }
-
     const editarFase = id => {
         const item = organizacion.fases.find(row => Number(row.id) === id)
         if (!item) return
@@ -600,7 +484,6 @@
 
     $('#formCategoria').on('submit', event => { event.preventDefault(); guardarFormulario('categoria', 'formCategoria') })
     $('#formInscripcion').on('submit', event => { event.preventDefault(); guardarFormulario('inscripcion', 'formInscripcion') })
-    $('#formPlantel').on('submit', event => { event.preventDefault(); guardarFormulario('plantel', 'formPlantel') })
     $('#formFase').on('submit', event => { event.preventDefault(); guardarFormulario('fase', 'formFase') })
     $('#formGrupo').on('submit', event => { event.preventDefault(); guardarFormulario('grupo', 'formGrupo') })
     $('#formGrupoEquipo').on('submit', async event => {
@@ -618,7 +501,6 @@
             $('#preloaderAPP').hide()
         }
     })
-    $('#filtroPlantel').on('change', pintarPlantel)
     $('#asignacionGrupo').on('change', actualizarInscripcionesPorGrupo)
     $(document).ready(cargarOrganizacion)
 </script>

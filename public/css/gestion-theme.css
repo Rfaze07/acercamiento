@@ -23,12 +23,18 @@ body.app-shell {
 }
 
 #sidebar.app-sidebar {
+    position: sticky;
+    top: 0;
+    align-self: flex-start;
+    flex-shrink: 0;
     width: 280px;
     min-width: 280px;
     max-width: 280px;
     height: 100vh;
     max-height: 100vh;
     overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
     background: linear-gradient(180deg, var(--app-ink) 0%, #23262b 100%) !important;
     box-shadow: 8px 0 28px rgba(18, 20, 23, 0.12);
     transition: margin-left 0.25s ease;

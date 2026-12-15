@@ -59,6 +59,7 @@ app.use(require("./modules/noticias/routes"));
 
 
 app.use(require("./modules/web/index/routes"));
+app.use(require("./modules/web/competencias/routes"));
 app.use(require("./modules/web/equipos/routes"));
 app.use(require("./modules/web/partidos/routes"));
 app.use(require("./modules/web/noticias/routes"));
