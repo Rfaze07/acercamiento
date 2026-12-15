@@ -5,8 +5,9 @@ exports.execQuery = (query, params) => queryMYSQL(query, params)
 const getLeaderboard = (eventFilter, aggregate, totalAlias, idTorneo, idCategoria) => queryMYSQL(`
     SELECT
         j.id AS idJugador,
-        j.nombre AS jugador,
+        CONCAT_WS(' ', j.nombre, NULLIF(j.apellido, '')) AS jugador,
         COALESCE(te.nombre_inscripcion, e.nombre) AS equipo,
+        e.escudo AS escudoEquipo,
         tipo.nombre AS tipoCompetencia,
         t.nombre AS torneo,
         t.temporada,
@@ -31,8 +32,10 @@ const getLeaderboard = (eventFilter, aggregate, totalAlias, idTorneo, idCategori
     GROUP BY
         j.id,
         j.nombre,
+        j.apellido,
         COALESCE(pj.id_equipo_fk, j.id_equipo_fk),
         COALESCE(te.nombre_inscripcion, e.nombre),
+        e.escudo,
         e.id,
         te.id,
         t.id,
@@ -42,7 +45,7 @@ const getLeaderboard = (eventFilter, aggregate, totalAlias, idTorneo, idCategori
         tipo.nombre,
         tc.id,
         tc.nombre
-    ORDER BY ${totalAlias} DESC, j.nombre ASC
+    ORDER BY ${totalAlias} DESC, j.apellido ASC, j.nombre ASC
     LIMIT 10
 `, [idTorneo, idCategoria])
 

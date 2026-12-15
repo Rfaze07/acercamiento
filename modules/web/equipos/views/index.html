@@ -45,8 +45,23 @@
   }
 
   .equipo-card-header {
+    display: flex;
+    align-items: center;
+    gap: .9rem;
     border-bottom: 1px solid #edf0f3;
     padding: 1.15rem 1.25rem;
+  }
+
+  .equipo-card-identity {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .equipo-card-logo {
+    flex: 0 0 auto;
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
   }
 
   .equipo-card-header h2 {
@@ -156,11 +171,17 @@
   function construirEquipo(equipo) {
     const card = $('<article>').addClass('equipo-card');
     const header = $('<header>').addClass('equipo-card-header');
-    header.append($('<h2>').text(equipo.nombre || 'Equipo'));
+    if (equipo.escudo) {
+      header.append($('<img>').addClass('equipo-card-logo')
+        .attr({ src: equipo.escudo, alt: `Escudo de ${equipo.nombre || 'equipo'}` }));
+    }
+    const identidad = $('<div>').addClass('equipo-card-identity');
+    identidad.append($('<h2>').text(equipo.nombre || 'Equipo'));
     const competencia = [equipo.tipoCompetencia, equipo.torneo, equipo.temporada, equipo.categoria, equipo.rama]
       .filter(Boolean)
       .join(' · ');
-    header.append($('<div>').addClass('equipo-competencia').text(competencia));
+    identidad.append($('<div>').addClass('equipo-competencia').text(competencia));
+    header.append(identidad);
 
     const plantel = $('<div>').addClass('equipo-plantel');
     plantel.append($('<h3>').text(`Plantel · ${equipo.jugadores.length} jugadores`));

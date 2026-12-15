@@ -97,8 +97,9 @@
   .match-meta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; color: #697482; font-size: .82rem; }
   .match-competition { min-height: 1.2rem; margin: .7rem 0; color: #697482; font-size: .78rem; }
   .match-score { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: .6rem; }
-  .match-team { color: #1b222b; font-size: .95rem; font-weight: 750; line-height: 1.35; overflow-wrap: anywhere; }
-  .match-team:last-child { text-align: right; }
+  .match-team { display: flex; align-items: center; gap: .55rem; color: #1b222b; font-size: .95rem; font-weight: 750; line-height: 1.35; overflow-wrap: anywhere; }
+  .match-team:last-child { justify-content: flex-end; text-align: right; }
+  .match-team img { flex: 0 0 auto; width: 42px; height: 42px; object-fit: contain; }
   .match-result { color: #121820; font-size: 1.25rem; font-weight: 850; white-space: nowrap; }
   .live-card { border-color: rgba(200,155,60,.55); box-shadow: 0 8px 24px rgba(200,155,60,.12); }
   .live-pill { display: inline-flex; align-items: center; gap: .4rem; color: #8e6a20; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
@@ -162,9 +163,9 @@
         <div class="match-meta"><span class="live-pill">En vivo · {{ partido.periodoActual }}° cuarto</span><span>{{ partido.fechaFormateada }} · {{ partido.horaFormateada }}</span></div>
         <div class="match-competition">{{ partido.competencia|escape }}</div>
         <div class="match-score">
-          <span class="match-team">{{ partido.equipoA|escape }}</span>
+          <span class="match-team">{% if partido.escudoEquipoA %}<img src="{{ partido.escudoEquipoA|escape }}" alt="Escudo de {{ partido.equipoA|escape }}">{% endif %}<span>{{ partido.equipoA|escape }}</span></span>
           <span class="match-result">{{ partido.puntosEquipoA }} — {{ partido.puntosEquipoB }}</span>
-          <span class="match-team">{{ partido.equipoB|escape }}</span>
+          <span class="match-team">{% if partido.escudoEquipoB %}<img src="{{ partido.escudoEquipoB|escape }}" alt="Escudo de {{ partido.equipoB|escape }}">{% endif %}<span>{{ partido.equipoB|escape }}</span></span>
         </div>
       </a>
     </div>
@@ -186,9 +187,9 @@
         <div class="match-meta"><span>Finalizado</span><span>{{ partido.fechaFormateada }} · {{ partido.horaFormateada }}</span></div>
         <div class="match-competition">{{ partido.competencia|escape }}</div>
         <div class="match-score">
-          <span class="match-team">{{ partido.equipoA|escape }}</span>
+          <span class="match-team">{% if partido.escudoEquipoA %}<img src="{{ partido.escudoEquipoA|escape }}" alt="Escudo de {{ partido.equipoA|escape }}">{% endif %}<span>{{ partido.equipoA|escape }}</span></span>
           <span class="match-result">{{ partido.puntosEquipoA }} — {{ partido.puntosEquipoB }}</span>
-          <span class="match-team">{{ partido.equipoB|escape }}</span>
+          <span class="match-team">{% if partido.escudoEquipoB %}<img src="{{ partido.escudoEquipoB|escape }}" alt="Escudo de {{ partido.equipoB|escape }}">{% endif %}<span>{{ partido.equipoB|escape }}</span></span>
         </div>
       </a>
     </div>
@@ -212,9 +213,9 @@
         <div class="match-meta"><span>{{ partido.fechaFormateada }}</span><strong>{{ partido.horaFormateada }}</strong></div>
         <div class="match-competition">{{ partido.competencia|escape }}</div>
         <div class="match-score">
-          <span class="match-team">{{ partido.equipoA|escape }}</span>
+          <span class="match-team">{% if partido.escudoEquipoA %}<img src="{{ partido.escudoEquipoA|escape }}" alt="Escudo de {{ partido.equipoA|escape }}">{% endif %}<span>{{ partido.equipoA|escape }}</span></span>
           <span class="match-result">vs</span>
-          <span class="match-team">{{ partido.equipoB|escape }}</span>
+          <span class="match-team">{% if partido.escudoEquipoB %}<img src="{{ partido.escudoEquipoB|escape }}" alt="Escudo de {{ partido.equipoB|escape }}">{% endif %}<span>{{ partido.equipoB|escape }}</span></span>
         </div>
       </a>
     </div>

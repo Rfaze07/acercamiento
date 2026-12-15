@@ -11,13 +11,14 @@ exports.getAll = (idTorneo, idCategoria) => {
             te.id AS idTorneoEquipo,
             e.id AS idEquipo,
             COALESCE(te.nombre_inscripcion, e.nombre) AS nombreEquipo,
+            e.escudo AS escudo,
             t.nombre AS torneo,
             t.temporada,
             tipo.nombre AS tipoCompetencia,
             tc.nombre AS categoria,
             tc.rama,
             j.id AS idJugador,
-            j.nombre AS nombreJugador,
+            CONCAT_WS(' ', j.nombre, NULLIF(j.apellido, '')) AS nombreJugador,
             tej.dorsal
         FROM torneos_equipos te
         INNER JOIN torneos_categorias tc ON tc.id = te.id_torneo_categoria_fk
@@ -38,6 +39,6 @@ exports.getAll = (idTorneo, idCategoria) => {
             AND t.id = ?
             AND tc.id = ?
         ORDER BY t.nombre, t.temporada, tc.orden, tc.nombre,
-            nombreEquipo, tej.dorsal, j.nombre
+            nombreEquipo, tej.dorsal, j.apellido, j.nombre
     `, [idTorneo, idCategoria])
 }

@@ -9188,6 +9188,46 @@ button.bg-dark:focus {
     margin-left: 0.25rem !important; }
   .m-md-2 {
     margin: 0.5rem !important; }
+
+.bootstrap-select {
+  max-width: 100% !important;
+  min-width: 0 !important;
+}
+
+.bootstrap-select.fit-width {
+  width: 100% !important;
+}
+
+.bootstrap-select > .dropdown-toggle,
+.bootstrap-select .dropdown-toggle .filter-option,
+.bootstrap-select .dropdown-toggle .filter-option-inner {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.bootstrap-select .dropdown-toggle .filter-option-inner-inner {
+  display: block;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bootstrap-select .dropdown-menu {
+  max-width: calc(100vw - 2rem);
+}
+
+.bootstrap-select .dropdown-menu.inner > li > a,
+.bootstrap-select .dropdown-menu.inner > li > a .text {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.row > [class*="col-"],
+.form-group {
+  min-width: 0;
+}
   .mt-md-2,
   .my-md-2 {
     margin-top: 0.5rem !important; }

@@ -132,6 +132,12 @@
     const formatoEstadoPlantel = { activo: 'Activo', baja: 'Baja', suspendido: 'Suspendido' }
     const escapar = valor => $('<div>').text(valor == null ? '' : valor).html()
     const filaVacia = columnas => `<tr><td colspan="${columnas}" class="text-center text-muted">No hay registros para mostrar</td></tr>`
+    const textoErrorRespuesta = (error, fallback) => {
+        const respuesta = error && error.responseJSON
+        return respuesta && typeof respuesta.text === 'string' && respuesta.text
+            ? respuesta.text
+            : fallback
+    }
 
     const actualizarSelect = (selector, items, placeholder, value, label) => {
         const $select = $(selector)
@@ -233,7 +239,7 @@
             }
         } catch (error) {
             console.error(error)
-            await MostrarSwalSinPreloader('Error', error.responseText || 'No se pudieron guardar los datos.', 'error')
+            await MostrarSwalSinPreloader('Error', textoErrorRespuesta(error, 'No se pudieron guardar los datos.'), 'error')
         } finally {
             $('#preloaderAPP').hide()
         }
@@ -273,7 +279,7 @@
             if (res.status) await cargarOrganizacion()
         } catch (error) {
             console.error(error)
-            await MostrarSwalSinPreloader('Error', error.responseText || 'No se pudo dar de baja el registro.', 'error')
+            await MostrarSwalSinPreloader('Error', textoErrorRespuesta(error, 'No se pudo dar de baja el registro.'), 'error')
         } finally {
             $('#preloaderAPP').hide()
         }

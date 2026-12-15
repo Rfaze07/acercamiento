@@ -401,6 +401,9 @@ exports.organizacionAction = async (req, res) => {
                     const existente = await model.getJugadorPlantelByPair(inscripcionId, jugadorId)
                     const plantelExistenteId = existente.length ? existente[0].id : null
                     if (existente.length && existente[0].estado !== "baja") return responderError(res, "El jugador ya forma parte de este plantel")
+                    if ((await model.getJugadorEnOtroPlantelCategoria(inscripcionId, jugadorId, torneoId)).length) {
+                        return responderError(res, "El jugador ya forma parte del plantel de otro equipo en esta categoría del torneo", 409)
+                    }
                     if (dorsal != null && (await model.getDorsalConflict(inscripcionId, dorsal, jugadorId, plantelExistenteId)).length) {
                         return responderError(res, "Ese dorsal ya está asignado en este plantel")
                     }

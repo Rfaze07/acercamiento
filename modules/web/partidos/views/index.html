@@ -73,6 +73,9 @@
   }
 
   .partido-equipo {
+    display: flex;
+    align-items: center;
+    gap: .55rem;
     color: #202630;
     font-size: clamp(.95rem, 2.5vw, 1.2rem);
     font-weight: 800;
@@ -80,7 +83,15 @@
   }
 
   .partido-equipo:last-child {
+    justify-content: flex-end;
     text-align: right;
+  }
+
+  .partido-equipo img {
+    flex: 0 0 auto;
+    width: 42px;
+    height: 42px;
+    object-fit: contain;
   }
 
   .partido-centro {
@@ -214,6 +225,16 @@
       .join(' · ') || 'Partido amistoso';
   }
 
+  function construirEquipo(partido, lado) {
+    const equipo = $('<div>').addClass('partido-equipo');
+    const logo = partido[`escudoEquipo${lado}`];
+    if (logo) {
+      equipo.append($('<img>').attr({ src: logo, alt: `Escudo de ${partido[`equipo${lado}`] || 'equipo'}` }));
+    }
+    equipo.append($('<span>').text(partido[`equipo${lado}`] || `Equipo ${lado}`));
+    return equipo;
+  }
+
   function construirPartido(partido) {
     const estado = Number(partido.estado);
     const card = $('<article>').addClass('partido-card');
@@ -222,7 +243,7 @@
     meta.append($('<span>').addClass('partido-competencia').text(textoCompetencia(partido)));
 
     const marcador = $('<div>').addClass('partido-marcador');
-    marcador.append($('<div>').addClass('partido-equipo').text(partido.equipoA || 'Equipo A'));
+    marcador.append(construirEquipo(partido, 'A'));
 
     const centro = $('<div>').addClass('partido-centro');
     if (estado === 0) {
@@ -240,7 +261,7 @@
     }
 
     marcador.append(centro);
-    marcador.append($('<div>').addClass('partido-equipo').text(partido.equipoB || 'Equipo B'));
+    marcador.append(construirEquipo(partido, 'B'));
     card.append(meta, marcador);
 
     const detalle = $('<div>').addClass('partido-detalle');

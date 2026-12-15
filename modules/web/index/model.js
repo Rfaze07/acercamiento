@@ -5,6 +5,7 @@ const consultaPartidos = (condicion, orden, limite = "") => queryMYSQL(`
         DATE_FORMAT(p.fecha_hora, '%Y-%m-%d') AS fechaPartido,
         TIME_FORMAT(p.fecha_hora, '%H:%i') AS horaPartido,
         p.estado, eA.nombre AS equipoA, eB.nombre AS equipoB,
+        eA.escudo AS escudoEquipoA, eB.escudo AS escudoEquipoB,
         c.nombre AS categoria, t.nombre AS torneo, t.temporada,
         tipo.nombre AS tipoCompetencia, f.nombre AS fase,
         CASE

@@ -278,9 +278,26 @@ exports.postActualizarEstado = async (req, res) => {
         if (estado === 1) {
             const convocados = await model.getConvocatoriaActual(partidoId)
             const titulares = { A: 0, B: 0 }
+            const dorsales = { A: new Set(), B: new Set() }
+            let dorsalesValidos = true
             convocados.forEach(jugador => {
+                if (!['A', 'B'].includes(jugador.lado)) {
+                    dorsalesValidos = false
+                    return
+                }
                 if (Number(jugador.es_titular) === 1) titulares[jugador.lado]++
+                const dorsal = Number(jugador.dorsal)
+                if (jugador.dorsal == null || String(jugador.dorsal).trim() === '' ||
+                    !Number.isInteger(dorsal) || dorsal < 0 || dorsal > 99 ||
+                    dorsales[jugador.lado].has(dorsal)) {
+                    dorsalesValidos = false
+                } else {
+                    dorsales[jugador.lado].add(dorsal)
+                }
             })
+            if (!dorsalesValidos) {
+                return res.status(400).json({ status: false, text: "Todos los jugadores convocados deben tener un dorsal válido y único por equipo" })
+            }
             if (titulares.A !== 5 || titulares.B !== 5) {
                 return res.status(400).json({ status: false, text: "Antes de comenzar, guarde cinco titulares por equipo en la convocatoria" })
             }
@@ -352,26 +369,33 @@ exports.postRegistrarEstadistica = async (req, res) => {
 
 exports.postDeshacerUltimaAccion = async (req, res) => {
     try {
-        const resDelete = await model.deshacerUltimoEvento(req.body.id_partido_fk);
-        if (resDelete.affectedRows == 0) {
-            return res.json({ status: false, icon: "error", title: "Error", text: "Hubo un error al procesar la solicitud" });
+        const partidoId = Number((req.body || {}).id_partido_fk)
+        if (!Number.isInteger(partidoId) || partidoId < 1) {
+            return res.status(400).json({ status: false, icon: "warning", title: "Datos inválidos", text: "El partido seleccionado es inválido" })
         }
-        return res.json({ status: true, icon: "success", title: "Éxito", text: "Última acción deshecha correctamente" });
+        const evento = await model.deshacerUltimoEvento(partidoId)
+        if (!evento) {
+            return res.json({ status: false, icon: "warning", title: "Sin acciones", text: "No hay acciones para deshacer" })
+        }
+        return res.json({ status: true, icon: "success", title: "Éxito", text: "Última acción deshecha correctamente", data: evento })
     } catch (error) {
-        console.log(error);
-        return res.json({ status: false, icon: "error", title: "Error", text: "Hubo un error al procesar la solicitud" });
+        console.error(error)
+        return res.status(500).json({ status: false, icon: "error", title: "Error", text: "Hubo un error al procesar la solicitud" })
     }
 }
 
 
 exports.postObtenerEstadisticas = async (req, res) => {
     try {
-        const data = await model.getEventosByPartido(req.body.id);
-        if (!data.length) return res.json({ status: false, icon: "warning", title: "Alerta", text: "No existen registros cargados" });
+        const partidoId = Number((req.body || {}).id)
+        if (!Number.isInteger(partidoId) || partidoId < 1) {
+            return res.status(400).json({ status: false, icon: "warning", title: "Datos inválidos", text: "El partido seleccionado es inválido" })
+        }
+        const data = await model.getEventosByPartido(partidoId)
         return res.json({ status: true, data });
     } catch (error) {
         console.error(error);
-        return res.json({ status: false, icon: "error", title: "Error", text: "Hubo un error al procesar la solicitud" });
+        return res.status(500).json({ status: false, icon: "error", title: "Error", text: "Hubo un error al procesar la solicitud" });
     }
 }
 
@@ -447,7 +471,8 @@ exports.postGuardarConvocatoria = async (req, res) => {
             "PARTIDO_INICIADO",
             "PARTIDO_CON_EVENTOS",
             "CONVOCATORIA_INVALIDA",
-            "TITULARES_INVALIDOS"
+            "TITULARES_INVALIDOS",
+            "DORSALES_INVALIDOS"
         ]
         const status = error.code === "PARTIDO_NO_EXISTE" ? 404 : erroresValidacion.includes(error.code) ? 400 : 500
         return res.status(status).json({

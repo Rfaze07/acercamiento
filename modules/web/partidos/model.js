@@ -18,6 +18,8 @@ exports.getAll = (idTorneo, idCategoria) => {
             p.*,
             eA.nombre AS equipoA,
             eB.nombre AS equipoB,
+            eA.escudo AS escudoEquipoA,
+            eB.escudo AS escudoEquipoB,
             tc.nombre AS categoria,
             t.nombre AS torneo,
             t.temporada,
@@ -89,6 +91,8 @@ exports.getById = (idPartido) => {
         SELECT p.*,
             eA.nombre AS equipoA,
             eB.nombre AS equipoB,
+            eA.escudo AS escudoEquipoA,
+            eB.escudo AS escudoEquipoB,
             tc.nombre AS categoria,
             t.nombre AS torneo,
             t.temporada,
@@ -111,7 +115,7 @@ exports.getEstadisticasPorPartido = (idPartido) => {
     return queryMYSQL(`
           SELECT 
             COALESCE(pj.dorsal, j.dorsal) AS dorsal,
-            j.nombre,
+            CONCAT_WS(' ', j.nombre, NULLIF(j.apellido, '')) AS nombre,
             e.nombre AS equipo,
             COALESCE(pj.id_equipo_fk, j.id_equipo_fk) AS idEquipo,
             pj.lado,
@@ -161,10 +165,12 @@ exports.getEstadisticasPorPartido = (idPartido) => {
             e.nombre,
             e.id,
             pj.id_equipo_fk,
-            pj.lado
+            pj.lado,
+            j.apellido
         ORDER BY 
             e.nombre,
             COALESCE(pj.dorsal, j.dorsal),
+            j.apellido,
             j.nombre
     `, [idPartido])
 }

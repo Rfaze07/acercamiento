@@ -12,5 +12,6 @@ utilities/temp/*
 .vscode/
 utilidades/temp/
 config/*.json
+/public/img/logos
 
-public/img/empresas
+/public/img/empresas

@@ -48,7 +48,8 @@ const consultaOpcionesPlantel = (partido, connection) => {
     if (Number(partido.id_torneo_categoria_fk)) {
         const sql = `
             SELECT tej.id AS id_torneo_equipo_jugador_fk, j.id AS id_jugador_fk,
-                j.nombre, tej.dorsal, te.id_equipo_fk,
+                CONCAT_WS(' ', j.nombre, NULLIF(j.apellido, '')) AS nombre,
+                tej.dorsal, te.id_equipo_fk,
                 CASE WHEN te.id_equipo_fk = p.id_equipoA_fk THEN 'A' ELSE 'B' END AS lado
             FROM partidos p
             INNER JOIN torneos_equipos te
@@ -59,7 +60,7 @@ const consultaOpcionesPlantel = (partido, connection) => {
                 ON tej.id_torneo_equipo_fk = te.id AND tej.estado = 'activo'
             INNER JOIN jugadores j ON j.id = tej.id_jugador_fk AND j.activo = 1
             WHERE p.id = ?
-            ORDER BY lado, tej.dorsal, j.nombre
+            ORDER BY lado, tej.dorsal, j.apellido, j.nombre
         `
         return connection
             ? queryConnection(connection, sql, [partido.id])
@@ -68,13 +69,14 @@ const consultaOpcionesPlantel = (partido, connection) => {
 
     const sql = `
         SELECT NULL AS id_torneo_equipo_jugador_fk, j.id AS id_jugador_fk,
-            j.nombre, j.dorsal, j.id_equipo_fk,
+            CONCAT_WS(' ', j.nombre, NULLIF(j.apellido, '')) AS nombre,
+            j.dorsal, j.id_equipo_fk,
             CASE WHEN j.id_equipo_fk = p.id_equipoA_fk THEN 'A' ELSE 'B' END AS lado
         FROM partidos p
         INNER JOIN jugadores j
             ON j.id_equipo_fk IN (p.id_equipoA_fk, p.id_equipoB_fk) AND j.activo = 1
         WHERE p.id = ?
-        ORDER BY lado, j.dorsal, j.nombre
+        ORDER BY lado, j.dorsal, j.apellido, j.nombre
     `
     return connection
         ? queryConnection(connection, sql, [partido.id])
@@ -104,7 +106,9 @@ exports.getAll = () => {
 
 exports.getById = id => {
 	return queryMYSQL(`
-        SELECT p.*, eA.nombre as equipoA, eB.nombre as equipoB, c.id_torneo_fk
+        SELECT p.*, eA.nombre as equipoA, eB.nombre as equipoB,
+            eA.escudo AS escudoEquipoA, eB.escudo AS escudoEquipoB,
+            c.id_torneo_fk
         FROM partidos p
         LEFT JOIN equipos eA ON p.id_equipoA_fk = eA.id
         LEFT JOIN equipos eB ON p.id_equipoB_fk = eB.id
@@ -215,18 +219,34 @@ exports.registrarEstadistica = (o) => transaction(async connection => {
     `, [o.id_partido_fk, o.id_jugador_fk, o.evento, o.valor, o.periodo, o.tiempo_restante])
 })
 
-exports.deshacerUltimoEvento = (id_partido_fk) => {
-    return queryMYSQL(`
-        DELETE FROM eventos_partido
+exports.deshacerUltimoEvento = id_partido_fk => transaction(async connection => {
+    const partidos = await queryConnection(connection, `
+        SELECT id FROM partidos WHERE id = ? FOR UPDATE
+    `, [id_partido_fk])
+    if (!partidos.length) return null
+
+    const eventos = await queryConnection(connection, `
+        SELECT id, id_jugador_fk, evento, valor, periodo, tiempo_restante
+        FROM eventos_partido
         WHERE id_partido_fk = ?
         ORDER BY id DESC
         LIMIT 1
+        FOR UPDATE
     `, [id_partido_fk])
-}
+    if (!eventos.length) return null
+
+    await queryConnection(connection, `
+        DELETE FROM eventos_partido
+        WHERE id = ?
+    `, [eventos[0].id])
+    return eventos[0]
+})
 
 exports.getEventosByPartido = (id_partido_fk) => {
     return queryMYSQL(`
-        SELECT ep.*, j.nombre AS jugador, j_entrada.nombre AS jugador_entrada,
+        SELECT ep.*,
+            CONCAT_WS(' ', j.nombre, NULLIF(j.apellido, '')) AS jugador,
+            CONCAT_WS(' ', j_entrada.nombre, NULLIF(j_entrada.apellido, '')) AS jugador_entrada,
             e.nombre AS equipo,
             CASE
                 WHEN COALESCE(pj.id_equipo_fk, j.id_equipo_fk) = p.id_equipoA_fk THEN 'A'
@@ -316,11 +336,11 @@ exports.getConvocatoriaData = async partidoId => {
     const [candidatos, convocados, sustituciones] = await Promise.all([
         consultaOpcionesPlantel(partido[0]),
         queryMYSQL(`
-            SELECT pj.*, j.nombre
+            SELECT pj.*, CONCAT_WS(' ', j.nombre, NULLIF(j.apellido, '')) AS nombre
             FROM partidos_jugadores pj
             INNER JOIN jugadores j ON j.id = pj.id_jugador_fk
             WHERE pj.id_partido_fk = ?
-            ORDER BY pj.lado, pj.es_titular DESC, pj.dorsal, j.nombre
+            ORDER BY pj.lado, pj.es_titular DESC, pj.dorsal, j.apellido, j.nombre
         `, [partidoId]),
         queryMYSQL(`
             SELECT id, id_jugador_fk, valor AS id_jugador_entrada, periodo, tiempo_restante
@@ -352,6 +372,7 @@ exports.guardarConvocatoria = (partidoId, seleccion) => transaction(async connec
     const opcionesPorJugador = new Map(opciones.map(opcion => [Number(opcion.id_jugador_fk), opcion]))
     const idsVistos = new Set()
     const titulares = { A: 0, B: 0 }
+    const dorsales = { A: new Set(), B: new Set() }
     const filas = []
     for (const jugador of seleccion) {
         const jugadorId = Number(jugador.id_jugador_fk)
@@ -360,6 +381,18 @@ exports.guardarConvocatoria = (partidoId, seleccion) => transaction(async connec
             throw errorOperacion("CONVOCATORIA_INVALIDA", "La convocatoria contiene jugadores que no pertenecen a los planteles de este partido")
         }
         idsVistos.add(jugadorId)
+        const dorsalEnviado = jugador.dorsal == null || String(jugador.dorsal).trim() === ''
+            ? opcion.dorsal
+            : jugador.dorsal
+        const dorsal = Number(dorsalEnviado)
+        if (dorsalEnviado == null || String(dorsalEnviado).trim() === '' ||
+            !Number.isInteger(dorsal) || dorsal < 0 || dorsal > 99) {
+            throw errorOperacion("DORSALES_INVALIDOS", "Todos los jugadores convocados deben tener un dorsal válido entre 0 y 99")
+        }
+        if (dorsales[jugador.lado].has(dorsal)) {
+            throw errorOperacion("DORSALES_INVALIDOS", "No se puede repetir un dorsal entre los jugadores del mismo equipo")
+        }
+        dorsales[jugador.lado].add(dorsal)
         const titular = jugador.es_titular === true || jugador.es_titular === 1 || jugador.es_titular === "1"
         if (titular) titulares[jugador.lado]++
         filas.push({
@@ -367,7 +400,7 @@ exports.guardarConvocatoria = (partidoId, seleccion) => transaction(async connec
             id_equipo_fk: Number(opcion.id_equipo_fk),
             id_torneo_equipo_jugador_fk: opcion.id_torneo_equipo_jugador_fk,
             lado: jugador.lado,
-            dorsal: opcion.dorsal,
+            dorsal,
             es_titular: titular ? 1 : 0
         })
     }
