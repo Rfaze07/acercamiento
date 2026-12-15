@@ -10,7 +10,7 @@ exports.getAll = () => {
         SELECT j.*, e.nombre as equipo
         FROM jugadores j
         LEFT JOIN equipos e ON j.id_equipo_fk = e.id
-        ORDER BY j.nombre
+        ORDER BY j.apellido, j.nombre
     `, [])
 }
 
@@ -20,7 +20,7 @@ exports.getAllbyActivo = a => {
         FROM jugadores j
         LEFT JOIN equipos e ON j.id_equipo_fk = e.id
         WHERE j.activo = ?
-        ORDER BY j.nombre
+        ORDER BY j.apellido, j.nombre
     `, [a])
 }
 
@@ -42,7 +42,7 @@ exports.getLista = filtros => {
         query += ' AND j.activo = ?'
         params.push(filtros.activo)
     }
-    query += ' ORDER BY j.nombre'
+    query += ' ORDER BY j.apellido, j.nombre'
     return queryMYSQL(query, params)
 }
 
@@ -66,17 +66,17 @@ exports.getByDesc = async desc => {
 
 exports.insert = o => {
     return queryMYSQL(`
-        INSERT INTO jugadores (nombre, id_equipo_fk, dorsal) 
-        VALUES (?, ?, ?)
-    `, [o.nombre, o.id_equipo_fk, o.dorsal])
+        INSERT INTO jugadores (nombre, apellido, id_equipo_fk, dorsal) 
+        VALUES (?, ?, ?, ?)
+    `, [o.nombre, o.apellido, o.id_equipo_fk, o.dorsal])
 }
 
 exports.update = o => {
     return queryMYSQL(`
         UPDATE jugadores 
-        SET nombre=?, id_equipo_fk=?, dorsal=?, activo=? 
+        SET nombre=?, apellido=?, id_equipo_fk=?, dorsal=?, activo=? 
         WHERE id=?
-    `, [o.nombre, o.id_equipo_fk, o.dorsal, o.activo, o.id])
+    `, [o.nombre, o.apellido, o.id_equipo_fk, o.dorsal, o.activo, o.id])
 }
 
 exports.delete = async id => {

@@ -85,7 +85,7 @@ exports.getOrganizacion = id => Promise.all([
         ORDER BY c.orden, c.nombre, e.nombre
     `, [id]),
     queryMYSQL(`
-        SELECT tej.*, te.id_torneo_categoria_fk, j.nombre AS jugador, e.nombre AS equipo,
+        SELECT tej.*, te.id_torneo_categoria_fk, CONCAT_WS(' ', j.nombre, NULLIF(j.apellido, '')) AS jugador, e.nombre AS equipo,
             c.nombre AS categoria
         FROM torneos_equipos_jugadores tej
         INNER JOIN torneos_equipos te ON te.id = tej.id_torneo_equipo_fk
@@ -93,7 +93,7 @@ exports.getOrganizacion = id => Promise.all([
         INNER JOIN equipos e ON e.id = te.id_equipo_fk
         INNER JOIN jugadores j ON j.id = tej.id_jugador_fk
         WHERE c.id_torneo_fk = ? AND te.activo = 1 AND c.activo = 1
-        ORDER BY c.orden, e.nombre, tej.dorsal, j.nombre
+        ORDER BY c.orden, e.nombre, tej.dorsal, j.apellido, j.nombre
     `, [id]),
     queryMYSQL(`
         SELECT f.*, c.nombre AS categoria
@@ -130,10 +130,10 @@ exports.getOrganizacion = id => Promise.all([
         ORDER BY nombre
     `, []),
     queryMYSQL(`
-        SELECT id, nombre
+        SELECT id, nombre, apellido
         FROM jugadores
         WHERE activo = 1
-        ORDER BY nombre
+        ORDER BY apellido, nombre
     `, [])
 ]).then(([categorias, inscripciones, planteles, fases, grupos, equiposPorGrupo, equipos, jugadores]) => ({
     categorias,
@@ -246,6 +246,24 @@ exports.updateInscripcion = inscripcion => queryMYSQL(`
     inscripcion.id,
     inscripcion.id_torneo_fk
 ])
+
+exports.updateCuerpoTecnico = cuerpoTecnico => queryMYSQL(`
+    UPDATE torneos_equipos te
+    INNER JOIN torneos_categorias c ON c.id = te.id_torneo_categoria_fk
+    SET te.director_tecnico = ?, te.asistente = ?, te.preparador_fisico = ?
+    WHERE te.id = ? AND c.id_torneo_fk = ? AND te.activo = 1 AND c.activo = 1
+`, [
+    cuerpoTecnico.director_tecnico,
+    cuerpoTecnico.asistente,
+    cuerpoTecnico.preparador_fisico,
+    cuerpoTecnico.id,
+    cuerpoTecnico.id_torneo_fk
+])
+
+exports.insertJugador = jugador => queryMYSQL(`
+    INSERT INTO jugadores (nombre, apellido, id_equipo_fk, dorsal)
+    VALUES (?, ?, NULL, 0)
+`, [jugador.nombre, jugador.apellido])
 
 exports.reactivarInscripcion = inscripcion => queryMYSQL(`
     UPDATE torneos_equipos te

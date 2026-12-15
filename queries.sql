@@ -2062,6 +2062,14 @@ ALTER TABLE `jugadores`
     MODIFY COLUMN `id_equipo_fk` INT DEFAULT NULL
     COMMENT 'LEGACY: equipo historico. Usar torneos_equipos_jugadores para nuevas inscripciones';
 
+ALTER TABLE `jugadores`
+    ADD COLUMN `apellido` VARCHAR(40) DEFAULT NULL AFTER `nombre`;
+
+ALTER TABLE `torneos_equipos`
+    ADD COLUMN `director_tecnico` VARCHAR(100) DEFAULT NULL,
+    ADD COLUMN `asistente` VARCHAR(100) DEFAULT NULL,
+    ADD COLUMN `preparador_fisico` VARCHAR(100) DEFAULT NULL;
+
 CREATE TABLE `torneos_equipos_jugadores` (
     `id` INT NOT NULL AUTO_INCREMENT,
     `id_torneo_equipo_fk` INT NOT NULL,

@@ -1,0 +1,293 @@
+{% extends '../../template.html' %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h2 class="mb-1">Plantel y cuerpo técnico</h2>
+        <p class="text-muted mb-0">{{ torneo.nombre }} · {{ torneo.temporada || 'Sin temporada' }}</p>
+    </div>
+    <a class="btn btn-outline-secondary" href="/torneos/{{ torneo.id }}/organizacion"><i class="fa fa-arrow-left"></i> Volver a equipos participantes</a>
+</div>
+
+<div class="form-group col-md-6 px-0">
+    <label for="filtroPlantel">Equipo del torneo</label>
+    <select class="form-control form-control-sm selectpicker" id="filtroPlantel"></select>
+</div>
+<div id="plantelEquipoSeleccionado" class="alert alert-light border d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center">
+    <div>
+        <small class="text-uppercase text-muted">Plantel seleccionado</small>
+        <h2 id="plantelEquipoNombre" class="mb-1 font-weight-bold">Cargando equipo...</h2>
+        <div id="plantelCategoria" class="text-muted"></div>
+    </div>
+    {% if permisos.a == 1 %}
+    <button type="button" class="btn btn-success mt-3 mt-md-0" id="btnAltaJugador" disabled>
+        <i class="fa fa-plus"></i> Dar de alta jugador
+    </button>
+    {% endif %}
+</div>
+
+{% if permisos.m == 1 %}
+<form id="formCuerpoTecnico" class="border rounded p-3 mb-3">
+    <input type="hidden" name="id">
+    <h5>Cuerpo técnico</h5>
+    <div class="form-row">
+        <div class="form-group col-md-4">
+            <label for="plantelDirectorTecnico">Director técnico</label>
+            <input class="form-control form-control-sm" id="plantelDirectorTecnico" name="director_tecnico" maxlength="100">
+        </div>
+        <div class="form-group col-md-4">
+            <label for="plantelAsistente">Asistente</label>
+            <input class="form-control form-control-sm" id="plantelAsistente" name="asistente" maxlength="100">
+        </div>
+        <div class="form-group col-md-4">
+            <label for="plantelPreparadorFisico">Preparador físico</label>
+            <input class="form-control form-control-sm" id="plantelPreparadorFisico" name="preparador_fisico" maxlength="100">
+        </div>
+    </div>
+    <button type="submit" class="btn btn-sm btn-success">Guardar cuerpo técnico</button>
+</form>
+{% endif %}
+
+{% if permisos.a == 1 %}
+<div class="modal fade" id="modalAltaJugador" tabindex="-1" role="dialog" aria-labelledby="modalAltaJugadorTitulo" aria-hidden="true" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <form id="formNuevoJugador" class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalAltaJugadorTitulo">Dar de alta jugador</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="nuevoJugadorNombre">Nombre</label>
+                    <input type="text" class="form-control form-control-sm" id="nuevoJugadorNombre" name="nombre" maxlength="40" required>
+                </div>
+                <div class="form-group mb-0">
+                    <label for="nuevoJugadorApellido">Apellido</label>
+                    <input type="text" class="form-control form-control-sm" id="nuevoJugadorApellido" name="apellido" maxlength="40" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancelar</button>
+                <button type="submit" class="btn btn-success"><i class="fa fa-plus"></i> Dar de alta</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+{% if permisos.a == 1 || permisos.m == 1 %}
+<form id="formPlantel" class="border rounded p-3 mb-3">
+    <input type="hidden" name="id">
+    <input type="hidden" name="id_torneo_equipo_fk">
+    <h5 id="tituloPlantel">Agregar jugador al plantel</h5>
+    <div class="form-row">
+        <div class="form-group col-md-4">
+            <label for="plantelJugador">Jugador</label>
+            <select class="form-control form-control-sm selectpicker" id="plantelJugador" name="id_jugador_fk" required></select>
+        </div>
+        <div class="form-group col-md-2">
+            <label for="plantelDorsal">Dorsal</label>
+            <input class="form-control form-control-sm" id="plantelDorsal" name="dorsal" type="number" min="0" max="99">
+        </div>
+        <div class="form-group col-md-2">
+            <label for="plantelEstado">Estado</label>
+            <select class="form-control form-control-sm selectpicker" id="plantelEstado" name="estado">
+                <option value="activo">Activo</option>
+                <option value="suspendido">Suspendido</option>
+                <option value="baja">Baja</option>
+            </select>
+        </div>
+        <div class="form-group col-md-3">
+            <label for="plantelFechaAlta">Fecha de alta</label>
+            <input class="form-control form-control-sm" id="plantelFechaAlta" name="fecha_alta" type="date">
+        </div>
+        <div class="form-group col-md-3">
+            <label for="plantelFechaBaja">Fecha de baja</label>
+            <input class="form-control form-control-sm" id="plantelFechaBaja" name="fecha_baja" type="date">
+        </div>
+        <div class="form-group col-md-6">
+            <label for="plantelObservaciones">Observaciones</label>
+            <input class="form-control form-control-sm" id="plantelObservaciones" name="observaciones" maxlength="500">
+        </div>
+    </div>
+    <button type="submit" class="btn btn-sm btn-success">Guardar jugador</button>
+    <button type="button" class="btn btn-sm btn-secondary" onclick="limpiarFormulario('formPlantel')">Cancelar</button>
+</form>
+{% endif %}
+
+<div class="table-responsive">
+    <table class="table table-sm table-hover">
+        <thead><tr><th>Acciones</th><th>Jugador</th><th>Dorsal</th><th>Estado</th><th>Fechas</th><th>Observaciones</th></tr></thead>
+        <tbody id="tablaPlantel"></tbody>
+    </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const torneoId = {{ torneo.id }}
+    const equipoInicialId = {{ equipoSeleccionadoId }}
+    const organizacionUrl = `/torneos/${torneoId}/organizacion/datos`
+    let organizacion = {}
+    const formatoEstadoPlantel = { activo: 'Activo', baja: 'Baja', suspendido: 'Suspendido' }
+    const escapar = valor => $('<div>').text(valor == null ? '' : valor).html()
+    const filaVacia = columnas => `<tr><td colspan="${columnas}" class="text-center text-muted">No hay registros para mostrar</td></tr>`
+
+    const actualizarSelect = (selector, items, placeholder, value, label) => {
+        const $select = $(selector)
+        const opciones = [`<option value="">${escapar(placeholder)}</option>`]
+        for (const item of items) {
+            opciones.push(`<option value="${Number(value(item))}">${escapar(label(item))}</option>`)
+        }
+        $select.html(opciones.join('')).selectpicker('refresh')
+    }
+
+    const actualizarEquipoSeleccionado = () => {
+        const equipoId = Number($('#filtroPlantel').val())
+        const equipo = organizacion.inscripciones.find(item => Number(item.id) === equipoId)
+        $('#plantelEquipoNombre').text(equipo ? equipo.nombre_inscripcion || equipo.equipo : 'Seleccione un equipo del torneo.')
+        $('#plantelCategoria').text(equipo ? equipo.categoria : '')
+        $('#btnAltaJugador').prop('disabled', !equipo)
+        $('#formPlantel [name=id_torneo_equipo_fk]').val(equipo ? equipo.id : '')
+        $('#formCuerpoTecnico [name=id]').val(equipo ? equipo.id : '')
+        $('#formCuerpoTecnico [name=director_tecnico]').val(equipo ? equipo.director_tecnico || '' : '')
+        $('#formCuerpoTecnico [name=asistente]').val(equipo ? equipo.asistente || '' : '')
+        $('#formCuerpoTecnico [name=preparador_fisico]').val(equipo ? equipo.preparador_fisico || '' : '')
+        $('#formCuerpoTecnico :input').not('[name=id]').prop('disabled', !equipo)
+        $('#formPlantel :input').not('[name=id_torneo_equipo_fk]').prop('disabled', !equipo)
+        $('#formNuevoJugador :input').prop('disabled', !equipo)
+        pintarPlantel()
+    }
+
+    const pintarPlantel = () => {
+        const equipoId = Number($('#filtroPlantel').val())
+        const jugadores = organizacion.planteles.filter(item => Number(item.id_torneo_equipo_fk) === equipoId)
+        let html = ''
+        for (const item of jugadores) {
+            const fechas = [item.fecha_alta, item.fecha_baja].filter(Boolean).join(' - ') || '—'
+            html += `<tr>
+                <td><div class="d-flex" style="gap:2px;">
+                    {% if permisos.b == 1 %}
+                    <button type="button" class="btn btn-sm btn-danger" title="Dar de baja" onclick="eliminarRegistro('plantel',${Number(item.id)})"><i class="fa fa-trash-alt"></i></button>
+                    {% endif %}
+                </div></td>
+                <td>${escapar(item.jugador)}</td><td>${item.dorsal == null ? '—' : Number(item.dorsal)}</td>
+                <td>${formatoEstadoPlantel[item.estado] || escapar(item.estado)}</td>
+                <td>${escapar(fechas)}</td><td>${escapar(item.observaciones || '—')}</td>
+            </tr>`
+        }
+        $('#tablaPlantel').html(html || filaVacia(6))
+    }
+
+    const cargarOrganizacion = async () => {
+        $('#preloaderAPP').show()
+        try {
+            const res = await $.post(organizacionUrl)
+            if (!res.status) throw new Error(res.text || 'No se pudo cargar el plantel')
+            organizacion = res.data
+            const seleccionado = $('#filtroPlantel').val() || equipoInicialId
+            actualizarSelect('#filtroPlantel', organizacion.inscripciones, 'Seleccione un equipo',
+                item => item.id, item => `${item.categoria} · ${item.nombre_inscripcion || item.equipo}`)
+            actualizarSelect('#plantelJugador', organizacion.jugadores, 'Seleccione un jugador',
+                item => item.id, item => `${item.nombre} ${item.apellido || ''}`.trim())
+            const equipoId = organizacion.inscripciones.some(item => Number(item.id) === Number(seleccionado))
+                ? Number(seleccionado)
+                : organizacion.inscripciones.length ? Number(organizacion.inscripciones[0].id) : ''
+            $('#filtroPlantel').selectpicker('val', equipoId)
+            actualizarEquipoSeleccionado()
+        } catch (error) {
+            console.error(error)
+            await MostrarSwalSinPreloader('Error', error.message || 'No se pudo cargar la organización del torneo.', 'error')
+        } finally {
+            $('#preloaderAPP').hide()
+        }
+    }
+
+    const limpiarFormulario = formId => {
+        const form = document.getElementById(formId)
+        if (!form) return
+        form.reset()
+        $(form).find('input[type=hidden]').val('')
+        $(form).find('select.selectpicker').prop('disabled', false).selectpicker('refresh')
+        if (formId === 'formPlantel') $('#formPlantel [name=id_torneo_equipo_fk]').val($('#filtroPlantel').val())
+        if (formId === 'formPlantel') $('#tituloPlantel').text('Agregar jugador al plantel')
+    }
+
+    const datosFormulario = form => {
+        const datos = {}
+        $(form).serializeArray().forEach(item => { datos[item.name] = item.value })
+        return datos
+    }
+
+    const guardarFormulario = async (entidad, formId) => {
+        const datos = datosFormulario(document.getElementById(formId))
+        const accion = datos.id ? 'modificar' : 'alta'
+        $('#preloaderAPP').show()
+        try {
+            const res = await $.post(`/torneos/${torneoId}/organizacion/${entidad}/${accion}`, datos)
+            await MostrarSwalSinPreloader(res.title || 'Éxito', res.text || 'Los datos se guardaron correctamente', res.icon || 'success')
+            if (res.status) {
+                limpiarFormulario(formId)
+                if (formId === 'formNuevoJugador') $('#modalAltaJugador').modal('hide')
+                await cargarOrganizacion()
+            }
+        } catch (error) {
+            console.error(error)
+            await MostrarSwalSinPreloader('Error', error.responseText || 'No se pudieron guardar los datos.', 'error')
+        } finally {
+            $('#preloaderAPP').hide()
+        }
+    }
+
+    const editarPlantel = id => {
+        const item = organizacion.planteles.find(row => Number(row.id) === id)
+        if (!item) return
+        $('#filtroPlantel').selectpicker('val', item.id_torneo_equipo_fk)
+        actualizarEquipoSeleccionado()
+        const form = $('#formPlantel')
+        form.find('[name=id]').val(item.id)
+        form.find('[name=id_torneo_equipo_fk]').val(item.id_torneo_equipo_fk)
+        form.find('[name=id_jugador_fk]').selectpicker('val', item.id_jugador_fk).prop('disabled', true).selectpicker('refresh')
+        form.find('[name=dorsal]').val(item.dorsal)
+        form.find('[name=estado]').selectpicker('val', item.estado)
+        form.find('[name=fecha_alta]').val(item.fecha_alta)
+        form.find('[name=fecha_baja]').val(item.fecha_baja)
+        form.find('[name=observaciones]').val(item.observaciones)
+        $('#tituloPlantel').text('Modificar jugador del plantel')
+    }
+
+    const eliminarRegistro = async (entidad, id) => {
+        const confirmacion = await Swal.fire({
+            title: 'Dar de baja',
+            text: 'El registro se conservará en el sistema. ¿Desea continuar?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Sí, dar de baja',
+            cancelButtonText: 'Cancelar'
+        })
+        if (!confirmacion.isConfirmed) return
+        $('#preloaderAPP').show()
+        try {
+            const res = await $.post(`/torneos/${torneoId}/organizacion/${entidad}/eliminar`, { id })
+            await MostrarSwalSinPreloader(res.title || 'Éxito', res.text || 'El registro se dio de baja correctamente', res.icon || 'success')
+            if (res.status) await cargarOrganizacion()
+        } catch (error) {
+            console.error(error)
+            await MostrarSwalSinPreloader('Error', error.responseText || 'No se pudo dar de baja el registro.', 'error')
+        } finally {
+            $('#preloaderAPP').hide()
+        }
+    }
+
+    $('#formPlantel').on('submit', event => { event.preventDefault(); guardarFormulario('plantel', 'formPlantel') })
+    $('#formNuevoJugador').on('submit', event => { event.preventDefault(); guardarFormulario('jugador', 'formNuevoJugador') })
+    $('#formCuerpoTecnico').on('submit', event => { event.preventDefault(); guardarFormulario('cuerpoTecnico', 'formCuerpoTecnico') })
+    $('#btnAltaJugador').on('click', () => {
+        const form = document.getElementById('formNuevoJugador')
+        if (form) form.reset()
+        $('#modalAltaJugador').modal('show')
+    })
+    $('#filtroPlantel').on('change', actualizarEquipoSeleccionado)
+    $(document).ready(cargarOrganizacion)
+</script>
+{% endblock %}

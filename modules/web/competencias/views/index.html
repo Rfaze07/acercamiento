@@ -1,0 +1,551 @@
+{% extends '../../template.html' %}
+
+{% block title %}Competencias - Básquet La Emilia{% endblock %}
+
+{% block styles %}
+<style>
+  .competencias-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem 1rem 1rem;
+  }
+
+  .competencias-heading {
+    margin: 1.5rem auto 2rem;
+    text-align: center;
+  }
+
+  .competencias-heading h1 {
+    margin-bottom: .65rem;
+    color: #141a22;
+    font-size: clamp(1.8rem, 4vw, 2.7rem);
+    font-weight: 850;
+    letter-spacing: -.04em;
+  }
+
+  .competencias-heading p {
+    max-width: 720px;
+    margin: 0 auto;
+    color: #66717e;
+    line-height: 1.65;
+  }
+
+  .competencias-status,
+  .competencias-empty {
+    border: 1px dashed #cbd2da;
+    border-radius: 1rem;
+    padding: 2rem 1rem;
+    color: #66717e;
+    text-align: center;
+  }
+
+  .competencias-contenido[hidden],
+  .competencias-panel[hidden] {
+    display: none;
+  }
+
+  .competencias-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+    margin: 1.5rem 0 1rem;
+    border-bottom: 1px solid #e3e7ec;
+  }
+
+  .competencias-tab {
+    margin-bottom: -1px;
+    border: 1px solid transparent;
+    border-radius: .7rem .7rem 0 0;
+    padding: .75rem 1rem;
+    background: transparent;
+    color: #66717e;
+    font-weight: 800;
+  }
+
+  .competencias-tab:hover {
+    color: #171717;
+  }
+
+  .competencias-tab[aria-selected="true"] {
+    border-color: #e3e7ec #e3e7ec #fff;
+    background: #fff;
+    color: #80601e;
+  }
+
+  .competencias-panel {
+    padding: .5rem 0 1rem;
+  }
+
+  .competencias-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+    gap: 1rem;
+  }
+
+  .competencias-match,
+  .competencias-team,
+  .competencias-player-group,
+  .competencias-leaderboard {
+    overflow: hidden;
+    border: 1px solid #e3e7ec;
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: 0 8px 26px rgba(20, 26, 34, .05);
+  }
+
+  .competencias-match-meta,
+  .competencias-match-score,
+  .competencias-match-details,
+  .competencias-team-heading,
+  .competencias-player-heading {
+    padding: 1rem 1.2rem;
+  }
+
+  .competencias-match-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: .45rem 1rem;
+    padding-bottom: .5rem;
+    color: #66717e;
+    font-size: .82rem;
+  }
+
+  .competencias-match-name {
+    color: #3b4652;
+    font-weight: 750;
+  }
+
+  .competencias-match-score {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: .75rem;
+    padding-top: .5rem;
+  }
+
+  .competencias-team-name {
+    color: #202630;
+    font-size: 1rem;
+    font-weight: 850;
+    overflow-wrap: anywhere;
+  }
+
+  .competencias-team-name:last-child {
+    text-align: right;
+  }
+
+  .competencias-match-center {
+    min-width: 100px;
+    text-align: center;
+  }
+
+  .competencias-match-result {
+    color: #141a22;
+    font-size: 1.35rem;
+    font-weight: 900;
+    white-space: nowrap;
+  }
+
+  .competencias-match-state {
+    display: block;
+    margin-top: .2rem;
+    color: #6b7581;
+    font-size: .72rem;
+    font-weight: 800;
+    text-transform: uppercase;
+  }
+
+  .competencias-match-state.live {
+    color: #9b7428;
+  }
+
+  .competencias-match-details {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    border-top: 1px solid #edf0f3;
+    padding-top: .75rem;
+    padding-bottom: .75rem;
+    color: #66717e;
+    font-size: .82rem;
+  }
+
+  .competencias-match-details a {
+    color: #9b7428;
+    font-weight: 800;
+    text-decoration: none;
+  }
+
+  .competencias-team-heading,
+  .competencias-player-heading {
+    border-bottom: 1px solid #edf0f3;
+  }
+
+  .competencias-team-heading h2,
+  .competencias-player-heading h2 {
+    margin: 0;
+    color: #202630;
+    font-size: 1.1rem;
+    font-weight: 850;
+    overflow-wrap: anywhere;
+  }
+
+  .competencias-team-info {
+    margin-top: .45rem;
+    color: #9b7428;
+    font-size: .79rem;
+    font-weight: 750;
+    line-height: 1.5;
+  }
+
+  .competencias-player-list,
+  .competencias-leader-list {
+    margin: 0;
+    padding: .4rem 1.2rem;
+    list-style: none;
+  }
+
+  .competencias-player,
+  .competencias-leader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: .75rem;
+    border-bottom: 1px solid #f0f2f5;
+    padding: .65rem 0;
+    color: #35404b;
+  }
+
+  .competencias-player:last-child,
+  .competencias-leader:last-child {
+    border-bottom: 0;
+  }
+
+  .competencias-player-number,
+  .competencias-leader-value {
+    color: #80601e;
+    font-weight: 850;
+    white-space: nowrap;
+  }
+
+  .competencias-leaderboard h2 {
+    margin: 0;
+    border-bottom: 1px solid #edf0f3;
+    padding: 1rem 1.2rem;
+    color: #202630;
+    font-size: 1rem;
+    font-weight: 850;
+  }
+
+  .competencias-leader-identity {
+    min-width: 0;
+  }
+
+  .competencias-leader-name {
+    color: #202630;
+    font-weight: 800;
+    overflow-wrap: anywhere;
+  }
+
+  .competencias-leader-team {
+    margin-top: .2rem;
+    color: #74808c;
+    font-size: .75rem;
+    line-height: 1.45;
+  }
+
+  @media (max-width: 480px) {
+    .competencias-page {
+      padding-right: .75rem;
+      padding-left: .75rem;
+    }
+
+    .competencias-tabs {
+      gap: .15rem;
+    }
+
+    .competencias-tab {
+      flex: 1 1 40%;
+      padding: .7rem .4rem;
+    }
+
+    .competencias-match-meta,
+    .competencias-match-details {
+      padding-right: .9rem;
+      padding-left: .9rem;
+    }
+
+    .competencias-match-score {
+      gap: .35rem;
+      padding-right: .6rem;
+      padding-left: .6rem;
+    }
+
+    .competencias-match-center {
+      min-width: 82px;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<main class="competencias-page">
+  <header class="competencias-heading">
+    <h1>{{ pagename }}</h1>
+    <p>Elegí una competencia y categoría para consultar partidos, equipos, jugadores y líderes.</p>
+  </header>
+
+  {% include '../../filtros/selectores.html' %}
+
+  <div id="competencias-status" class="competencias-status" role="status" aria-live="polite"></div>
+  <div id="competencias-contenido" class="competencias-contenido" hidden>
+    <div class="competencias-tabs" role="tablist" aria-label="Información de la competencia">
+      <button id="tab-partidos" class="competencias-tab" type="button" role="tab"
+        aria-selected="true" aria-controls="panel-partidos" tabindex="0">Partidos</button>
+      <button id="tab-equipos" class="competencias-tab" type="button" role="tab"
+        aria-selected="false" aria-controls="panel-equipos" tabindex="-1">Equipos</button>
+      <button id="tab-jugadores" class="competencias-tab" type="button" role="tab"
+        aria-selected="false" aria-controls="panel-jugadores" tabindex="-1">Jugadores</button>
+      <button id="tab-lideres" class="competencias-tab" type="button" role="tab"
+        aria-selected="false" aria-controls="panel-lideres" tabindex="-1">Líderes</button>
+    </div>
+
+    <section id="panel-partidos" class="competencias-panel" role="tabpanel"
+      aria-labelledby="tab-partidos" tabindex="0"></section>
+    <section id="panel-equipos" class="competencias-panel" role="tabpanel"
+      aria-labelledby="tab-equipos" tabindex="0" hidden></section>
+    <section id="panel-jugadores" class="competencias-panel" role="tabpanel"
+      aria-labelledby="tab-jugadores" tabindex="0" hidden></section>
+    <section id="panel-lideres" class="competencias-panel" role="tabpanel"
+      aria-labelledby="tab-lideres" tabindex="0" hidden></section>
+  </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="/js/filtrosWeb.js"></script>
+<script>
+  const pestanasCompetencia = $('#competencias-contenido [role="tab"]');
+
+  function mostrarPestanaCompetencia(panelId) {
+    pestanasCompetencia.each(function() {
+      const activa = $(this).attr('aria-controls') === panelId;
+      $(this).attr('aria-selected', String(activa)).attr('tabindex', activa ? '0' : '-1');
+      $(`#${$(this).attr('aria-controls')}`).prop('hidden', !activa);
+    });
+  }
+
+  function limpiarResultadosCompetencias() {
+    $('#competencias-contenido').prop('hidden', true);
+    $('#competencias-status').empty();
+    $('.competencias-panel').empty().prop('hidden', true);
+    mostrarPestanaCompetencia('panel-partidos');
+  }
+
+  $(document).ready(function() {
+    pestanasCompetencia.on('click', function() {
+      mostrarPestanaCompetencia($(this).attr('aria-controls'));
+    });
+
+    pestanasCompetencia.on('keydown', function(event) {
+      const teclas = ['ArrowRight', 'ArrowLeft', 'Home', 'End'];
+      if (!teclas.includes(event.key)) return;
+      event.preventDefault();
+
+      const indiceActual = pestanasCompetencia.index(this);
+      const indiceSiguiente = event.key === 'Home' ? 0
+        : event.key === 'End' ? pestanasCompetencia.length - 1
+        : (indiceActual + (event.key === 'ArrowRight' ? 1 : -1) + pestanasCompetencia.length) % pestanasCompetencia.length;
+      const siguiente = pestanasCompetencia.eq(indiceSiguiente);
+      siguiente.focus().trigger('click');
+    });
+
+    window.inicializarFiltrosWeb({
+      selectorResultados: '#competencias-status',
+      claseVacio: 'competencias-empty',
+      mensajeInicial: 'Seleccioná una competencia y categoría para consultar su información.',
+      mensajeError: 'No se pudo cargar la información de la competencia.',
+      limpiarResultados: limpiarResultadosCompetencias,
+      buscar: cargarCompetencia
+    });
+  });
+
+  function agregarVacio($contenedor, mensaje) {
+    $contenedor.append($('<div>').addClass('competencias-empty').text(mensaje));
+  }
+
+  function construirPartido(partido) {
+    const estado = Number(partido.estado);
+    const card = $('<article>').addClass('competencias-match');
+    const meta = $('<div>').addClass('competencias-match-meta');
+    const fecha = String(partido.fechaPartido || '').slice(0, 10);
+    const [anio, mes, dia] = fecha.split('-');
+    meta.append($('<span>').text(fecha ? `${dia}/${mes}/${anio} · ${partido.horaPartido || ''}` : 'Fecha a confirmar'));
+    meta.append($('<span>')
+      .addClass('competencias-match-name')
+      .text([partido.fase, partido.grupo].filter(Boolean).join(' · ') || partido.tipoCompetencia || 'Partido'));
+
+    const marcador = $('<div>').addClass('competencias-match-score');
+    marcador.append($('<div>').addClass('competencias-team-name').text(partido.equipoA || 'Equipo A'));
+
+    const centro = $('<div>').addClass('competencias-match-center');
+    if (estado === 0) {
+      centro.append($('<div>').addClass('competencias-match-result').text(partido.horaPartido || 'Por confirmar'));
+      centro.append($('<span>').addClass('competencias-match-state').text('Próximo'));
+    } else {
+      centro.append($('<div>').addClass('competencias-match-result').text(
+        `${Number(partido.puntosEquipoA) || 0} - ${Number(partido.puntosEquipoB) || 0}`
+      ));
+      const estadoLabel = estado === 1 ? 'En vivo' : estado === 2 ? 'Finalizado' : 'Estado no disponible';
+      const estadoClase = estado === 1 ? 'live' : '';
+      centro.append($('<span>').addClass(`competencias-match-state ${estadoClase}`).text(
+        estado === 1 && partido.periodoActual ? `${estadoLabel} · ${partido.periodoActual}° cuarto` : estadoLabel
+      ));
+    }
+
+    marcador.append(centro);
+    marcador.append($('<div>').addClass('competencias-team-name').text(partido.equipoB || 'Equipo B'));
+    card.append(meta, marcador);
+
+    const detalle = $('<div>').addClass('competencias-match-details');
+    if (partido.cancha) detalle.append($('<span>').text(`Cancha: ${partido.cancha}`));
+    detalle.append($('<a>')
+      .attr('href', `/web/detallePartidos?id=${encodeURIComponent(partido.id)}`)
+      .text('Ver detalle'));
+    card.append(detalle);
+    return card;
+  }
+
+  function renderizarPartidos(partidos) {
+    const $panel = $('#panel-partidos').empty();
+    if (!partidos.length) {
+      agregarVacio($panel, 'Todavía no hay partidos para esta competencia y categoría.');
+      return;
+    }
+
+    const $lista = $('<div>').addClass('competencias-grid');
+    partidos.forEach(partido => $lista.append(construirPartido(partido)));
+    $panel.append($lista);
+  }
+
+  function construirEquipo(equipo) {
+    const card = $('<article>').addClass('competencias-team');
+    const encabezado = $('<header>').addClass('competencias-team-heading');
+    encabezado.append($('<h2>').text(equipo.nombre || 'Equipo'));
+    encabezado.append($('<div>').addClass('competencias-team-info').text(
+      [equipo.tipoCompetencia, equipo.torneo, equipo.temporada, equipo.categoria, equipo.rama]
+        .filter(Boolean)
+        .join(' · ')
+    ));
+    card.append(encabezado);
+    return card;
+  }
+
+  function renderizarEquipos(equipos) {
+    const $panel = $('#panel-equipos').empty();
+    if (!equipos.length) {
+      agregarVacio($panel, 'No hay equipos inscriptos en esta competencia y categoría.');
+      return;
+    }
+
+    const $lista = $('<div>').addClass('competencias-grid');
+    equipos.forEach(equipo => $lista.append(construirEquipo(equipo)));
+    $panel.append($lista);
+  }
+
+  function renderizarJugadores(equipos) {
+    const $panel = $('#panel-jugadores').empty();
+    const equiposConJugadores = equipos.filter(equipo => equipo.jugadores && equipo.jugadores.length);
+    if (!equiposConJugadores.length) {
+      agregarVacio($panel, 'Todavía no hay jugadores inscriptos en esta competencia y categoría.');
+      return;
+    }
+
+    const $lista = $('<div>').addClass('competencias-grid');
+    equiposConJugadores.forEach(equipo => {
+      const card = $('<article>').addClass('competencias-player-group');
+      const encabezado = $('<header>').addClass('competencias-player-heading');
+      encabezado.append($('<h2>').text(equipo.nombre || 'Equipo'));
+      card.append(encabezado);
+
+      const $jugadores = $('<ul>').addClass('competencias-player-list');
+      equipo.jugadores.forEach(jugador => {
+        const $jugador = $('<li>').addClass('competencias-player');
+        $jugador.append($('<span>').text(jugador.nombre || 'Jugador'));
+        $jugador.append($('<span>').addClass('competencias-player-number').text(
+          jugador.dorsal == null ? '—' : `#${jugador.dorsal}`
+        ));
+        $jugadores.append($jugador);
+      });
+
+      card.append($jugadores);
+      $lista.append(card);
+    });
+    $panel.append($lista);
+  }
+
+  function renderizarLideres(data) {
+    const $panel = $('#panel-lideres').empty();
+    const rankings = [
+      { clave: 'goleadores', valor: 'puntosTotales', etiqueta: 'pts', titulo: 'Máximos anotadores' },
+      { clave: 'asistidores', valor: 'asistenciasTotales', etiqueta: 'ast', titulo: 'Máximos asistidores' },
+      { clave: 'reboteadores', valor: 'rebotesTotales', etiqueta: 'reb', titulo: 'Máximos reboteadores' },
+      { clave: 'pegadores', valor: 'faltasTotales', etiqueta: 'fal', titulo: 'Faltas registradas' }
+    ];
+    const $lista = $('<div>').addClass('competencias-grid');
+
+    rankings.forEach(ranking => {
+      const jugadores = data[ranking.clave] || [];
+      const card = $('<section>').addClass('competencias-leaderboard');
+      card.append($('<h2>').text(ranking.titulo));
+      const $jugadores = $('<ol>').addClass('competencias-leader-list');
+
+      if (!jugadores.length) {
+        $jugadores.append($('<li>').addClass('competencias-empty').text('Todavía no hay estadísticas registradas.'));
+      } else {
+        jugadores.forEach((jugador, indice) => {
+          const $jugador = $('<li>').addClass('competencias-leader');
+          const identidad = $('<div>').addClass('competencias-leader-identity');
+          identidad.append($('<div>').addClass('competencias-leader-name').text(
+            `${String(indice + 1).padStart(2, '0')} · ${jugador.jugador || 'Jugador'}`
+          ));
+          identidad.append($('<div>').addClass('competencias-leader-team').text(jugador.equipo || 'Equipo'));
+          $jugador.append(identidad);
+          $jugador.append($('<span>').addClass('competencias-leader-value').text(
+            `${Number(jugador[ranking.valor]) || 0} ${ranking.etiqueta}`
+          ));
+          $jugadores.append($jugador);
+        });
+      }
+
+      card.append($jugadores);
+      $lista.append(card);
+    });
+
+    $panel.append($lista);
+  }
+
+  async function cargarCompetencia(idTorneo, idCategoria) {
+    const [partidos, equipos, lideres] = await Promise.all([
+      $.post('/web/partidos/getLista', { idTorneo, idCategoria }),
+      $.post('/web/equipos/getLista', { idTorneo, idCategoria }),
+      $.post('/web/lideres/getLista', { idTorneo, idCategoria })
+    ]);
+
+    [partidos, equipos, lideres].forEach(respuesta => {
+      if (!respuesta.status) throw new Error(respuesta.text || 'No se pudieron cargar los datos.');
+    });
+
+    renderizarPartidos(partidos.data);
+    renderizarEquipos(equipos.data);
+    renderizarJugadores(equipos.data);
+    renderizarLideres(lideres.data);
+    $('#competencias-status').empty();
+    $('#competencias-contenido').prop('hidden', false);
+    mostrarPestanaCompetencia('panel-partidos');
+  }
+</script>
+{% endblock %}

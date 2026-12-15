@@ -185,6 +185,36 @@ exports.getOrganizacion = async (req, res) => {
     }
 }
 
+exports.getPlantel = async (req, res) => {
+    const torneoId = Number(req.params.id)
+    const equipoId = Number(req.params.idEquipo)
+    const errorPage = (error, status = 404) => res.status(status).render("error_permiso", {
+        pagename: "Plantel del torneo",
+        ip: req.ip.replace(/^.*:/, ""),
+        error
+    })
+    if (!Number.isInteger(torneoId) || torneoId < 1 ||
+        !Number.isInteger(equipoId) || equipoId < 1) {
+        return errorPage("El torneo o equipo solicitado no es válido.")
+    }
+    try {
+        const torneo = await model.getById(torneoId)
+        if (!torneo.length) return errorPage("El torneo solicitado no existe.")
+        if (!(await model.getInscripcion(equipoId, torneoId)).length) {
+            return errorPage("El equipo no está inscripto en este torneo.")
+        }
+        return res.render("torneos/views/plantel", {
+            pagename: "Plantel y cuerpo técnico",
+            torneo: torneo[0],
+            equipoSeleccionadoId: equipoId,
+            permisos: req.session.user.permisos
+        })
+    } catch (error) {
+        console.error(error)
+        return errorPage("No se pudo cargar el plantel del torneo.", 500)
+    }
+}
+
 exports.getOrganizacionAjax = async (req, res) => {
     const id = Number(req.params.id)
     if (!Number.isInteger(id) || id < 1) return responderError(res, "El torneo seleccionado es inválido")
@@ -311,6 +341,34 @@ exports.organizacionAction = async (req, res) => {
                 const resultado = await model.deleteInscripcion(registro, torneoId)
                 if (!resultado.affectedRows) return responderError(res, "La inscripción no existe en este torneo", 404)
             }
+        } else if (entidad === "jugador") {
+            tabla = "Jugadores"
+            if (accion !== "alta") return responderError(res, "La acción de jugador no es válida", 404)
+            const nombre = textoOrganizacion(body.nombre, 40)
+            const apellido = textoOrganizacion(body.apellido, 40)
+            if (nombre.error || apellido.error) return responderError(res, nombre.error || apellido.error)
+            const resultado = await model.insertJugador({ nombre: nombre.valor, apellido: apellido.valor })
+            if (!resultado.affectedRows) return responderError(res, "No se pudo dar de alta al jugador")
+            registro = resultado.insertId
+        } else if (entidad === "cuerpoTecnico") {
+            tabla = "Torneos - Cuerpos técnicos"
+            if (accion !== "modificar") return responderError(res, "La acción de cuerpo técnico no es válida", 404)
+            const id = numeroOrganizacion(body.id, 1, Number.MAX_SAFE_INTEGER)
+            const directorTecnico = textoOrganizacion(body.director_tecnico || "", 100, true)
+            const asistente = textoOrganizacion(body.asistente || "", 100, true)
+            const preparadorFisico = textoOrganizacion(body.preparador_fisico || "", 100, true)
+            if (id === undefined || directorTecnico.error || asistente.error || preparadorFisico.error) {
+                return responderError(res, directorTecnico.error || asistente.error || preparadorFisico.error || "Seleccione un equipo válido")
+            }
+            if (!(await model.getInscripcion(id, torneoId)).length) return responderError(res, "El equipo no está inscripto en este torneo", 404)
+            await model.updateCuerpoTecnico({
+                id,
+                id_torneo_fk: torneoId,
+                director_tecnico: directorTecnico.valor,
+                asistente: asistente.valor,
+                preparador_fisico: preparadorFisico.valor
+            })
+            registro = id
         } else if (entidad === "plantel") {
             tabla = "Torneos - Planteles"
             if (accion === "alta" || accion === "modificar") {

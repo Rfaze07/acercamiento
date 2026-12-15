@@ -46,7 +46,7 @@ exports.getByEquipo = async (req, res) => {
             return res.json({ status:false, icon:"warning", title:"Alerta", text:"El equipo seleccionado es inválido" })
         }
         const data = await model.execQuery(
-            'SELECT * FROM jugadores WHERE id_equipo_fk = ? AND activo = 1 ORDER BY dorsal, nombre',
+            'SELECT * FROM jugadores WHERE id_equipo_fk = ? AND activo = 1 ORDER BY dorsal, apellido, nombre',
             [Number(equipo_id)]
         )
         if(!data.length) return res.json({ status: false, icon:"warning", title: "Alerta", text: "No existen jugadores cargados para este equipo" })
@@ -122,8 +122,14 @@ exports.postEliminar = async (req, res) => {
 
 const ValidarCampos = o => {
     return new Promise((resolve, reject) => {
-        if(!o || typeof o.nombre !== 'string' || o.nombre.trim().length == 0) return resolve({ status: false, icon:'error', title:'Error', text:'Debe ingresar el nombre del jugador' })
+        if (!o || typeof o !== 'object') return resolve({ status: false, icon:'error', title:'Error', text:'Los datos del jugador son inválidos' })
+        if(typeof o.nombre !== 'string' || o.nombre.trim().length == 0) return resolve({ status: false, icon:'error', title:'Error', text:'Debe ingresar el nombre del jugador' })
         if(o.nombre.trim().length > 40) return resolve({ status: false, icon:'error', title:'Error', text:'El nombre superó la cantidad permitida' })
+        if(o.apellido == null) o.apellido = ''
+        if(typeof o.apellido !== 'string') return resolve({ status: false, icon:'error', title:'Error', text:'El apellido del jugador es inválido' })
+        if(o.apellido.trim().length > 40) return resolve({ status: false, icon:'error', title:'Error', text:'El apellido superó la cantidad permitida' })
+        o.nombre = o.nombre.trim()
+        o.apellido = o.apellido.trim() || null
         if(o.id_equipo_fk === '') o.id_equipo_fk = null
         if(o.id_equipo_fk != null && (!Number.isInteger(Number(o.id_equipo_fk)) || Number(o.id_equipo_fk) < 1)) return resolve({ status:false, icon:'error', title:'Error', text:'El equipo seleccionado es inválido' })
         if(o.dorsal === '' || o.dorsal == null) o.dorsal = 0
