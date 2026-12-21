@@ -134,12 +134,28 @@ exports.update = o => {
     `, [o.fecha_hora, o.id_equipoA_fk, o.id_equipoB_fk, o.id_torneo_categoria_fk, o.id_fase_fk, o.id])
 }
 
-exports.delete = async id => {
-    return queryMYSQL(`
-        DELETE FROM partidos 
+exports.delete = (id, esDesarrollador) => transaction(async connection => {
+    const partidos = await queryConnection(connection, `
+        SELECT estado
+        FROM partidos
+        WHERE id = ?
+        FOR UPDATE
+    `, [id])
+    if (!partidos.length) return { status: 'not_found' }
+    if (Number(partidos[0].estado) !== 0 && !esDesarrollador) {
+        return { status: 'forbidden' }
+    }
+
+    await queryConnection(connection, `
+        DELETE FROM eventos_partido
+        WHERE id_partido_fk = ?
+    `, [id])
+    const result = await queryConnection(connection, `
+        DELETE FROM partidos
         WHERE id = ?
     `, [id])
-}
+    return { status: 'deleted', result }
+})
 
 exports.updateEstado = (id, estado, puntosA, puntosB) => {
     return queryMYSQL(`

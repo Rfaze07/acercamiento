@@ -1,12 +1,19 @@
 const model = require('./model')
+const sponsorsModel = require('../sponsors/model')
 
 exports.getLista = async (req, res) => {
     try {
-        const [resumenRows, partidosEnVivo, ultimosPartidos, proximosPartidos] = await Promise.all([
+        const sponsorsPromise = sponsorsModel.getActivos().catch(error => {
+            console.error('No se pudieron cargar los sponsors de la portada:', error)
+            return []
+        })
+        const [resumenRows, partidosEnVivo, ultimosPartidos, proximosPartidos, ultimasNoticias, sponsors] = await Promise.all([
             model.getResumen(),
             model.getPartidosEnVivo(),
             model.getUltimosPartidos(),
-            model.getProximosPartidos()
+            model.getProximosPartidos(),
+            model.getUltimasNoticias(),
+            sponsorsPromise
         ])
         const prepararPartidos = partidos => partidos.map(partido => {
             const [anio, mes, dia] = String(partido.fechaPartido).split('-')
@@ -23,7 +30,18 @@ exports.getLista = async (req, res) => {
             resumen: resumenRows[0],
             partidosEnVivo: prepararPartidos(partidosEnVivo),
             ultimosPartidos: prepararPartidos(ultimosPartidos),
-            proximosPartidos: prepararPartidos(proximosPartidos)
+            proximosPartidos: prepararPartidos(proximosPartidos),
+            sponsors,
+            ultimasNoticias: ultimasNoticias.map(noticia => {
+                const [anio, mes, dia] = String(noticia.fecha).split('-')
+                return {
+                    ...noticia,
+                    fechaFormateada: `${dia}/${mes}/${anio}`,
+                    path_foto: typeof noticia.path_foto === 'string' && noticia.path_foto.startsWith('/img/noticias/')
+                        ? noticia.path_foto
+                        : null
+                }
+            })
         })
     }
     catch (error) {

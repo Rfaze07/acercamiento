@@ -83,6 +83,23 @@
   .home-section { max-width: 1240px; margin: 3.5rem auto; padding: 0 1rem; }
   .home-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
   .home-section-heading h2 { margin: .3rem 0 0; color: #171d25; font-size: clamp(1.45rem, 3vw, 2rem); font-weight: 800; }
+  .home-news-carousel { overflow: hidden; border: 1px solid #e6e9ed; border-radius: 1rem; background: #fff; box-shadow: 0 8px 24px rgba(17,24,39,.06); }
+  .home-news-slide { display: grid; min-height: 300px; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); color: inherit; text-decoration: none; }
+  .home-news-slide:hover { color: inherit; text-decoration: none; }
+  .home-news-slide img, .home-news-no-image { width: 100%; height: 100%; min-height: 300px; object-fit: cover; background: linear-gradient(135deg, #161616, #3c3321); }
+  .home-news-no-image { display: grid; place-items: center; color: #d3ad5a; font-size: 3rem; }
+  .home-news-copy { display: flex; flex-direction: column; justify-content: center; padding: clamp(1.25rem, 4vw, 3rem); }
+  .home-news-date { margin-bottom: .55rem; color: #9b7428; font-size: .75rem; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+  .home-news-copy h3 { margin: 0 0 .75rem; color: #202630; font-size: clamp(1.25rem, 3vw, 1.9rem); font-weight: 850; line-height: 1.25; }
+  .home-news-copy p { margin: 0 0 1rem; color: #687380; line-height: 1.6; }
+  .home-news-link { color: #9b7428; font-size: .85rem; font-weight: 800; }
+  .home-news-carousel .carousel-control-prev, .home-news-carousel .carousel-control-next { width: 3rem; }
+  .home-news-carousel .carousel-control-prev-icon, .home-news-carousel .carousel-control-next-icon { border-radius: 50%; padding: 1.1rem; background-color: rgba(0,0,0,.65); background-size: 55%; }
+  .home-sponsor-carousel { overflow: hidden; border: 1px solid #e6e9ed; border-radius: .8rem; background: #fff; }
+  .home-sponsor-carousel .carousel-item { height: 145px; }
+  .home-sponsor-carousel img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .home-sponsor-carousel .carousel-control-prev, .home-sponsor-carousel .carousel-control-next { width: 2.5rem; }
+  .home-sponsor-carousel .carousel-control-prev-icon, .home-sponsor-carousel .carousel-control-next-icon { border-radius: 50%; padding: .9rem; background-color: rgba(0,0,0,.55); background-size: 55%; }
   .match-card {
     height: 100%;
     padding: 1.2rem;
@@ -114,6 +131,9 @@
     .home-section { margin: 2.5rem auto; }
     .home-section-heading { align-items: start; flex-direction: column; }
     .match-card { padding: 1rem; }
+    .home-news-slide { grid-template-columns: 1fr; }
+    .home-news-slide img, .home-news-no-image { min-height: 190px; max-height: 220px; }
+    .home-sponsor-carousel .carousel-item { height: 95px; }
   }
 </style>
 {% endblock %}
@@ -136,7 +156,7 @@
   </div>
 </section>
 
-<section class="home-section home-stats" aria-label="Resumen del club">
+<!-- <section class="home-section home-stats" aria-label="Resumen del club">
   <div class="row">
     <div class="col-12 col-sm-4 mb-3">
       <div class="home-stat"><strong>{{ resumen.torneosActivos }}</strong><span>Competencias activas</span></div>
@@ -148,7 +168,67 @@
       <div class="home-stat"><strong>{{ resumen.partidosFinalizados }}</strong><span>Partidos finalizados</span></div>
     </div>
   </div>
+</section> -->
+
+{% if ultimasNoticias.length %}
+<section class="home-section" aria-labelledby="ultimas-noticias">
+  <div class="home-section-heading">
+    <div><span class="section-kicker">Desde el club</span><h2 id="ultimas-noticias">Últimas noticias</h2></div>
+    <a href="/web/noticias" class="btn btn-outline-dark btn-sm">Todas las noticias</a>
+  </div>
+  <div id="carrusel-noticias" class="carousel slide home-news-carousel" data-ride="carousel" aria-label="Últimas noticias">
+    <div class="carousel-inner">
+      {% for noticia in ultimasNoticias %}
+      <div class="carousel-item{% if loop.first %} active{% endif %}">
+        <a class="home-news-slide" href="/web/noticias">
+          {% if noticia.path_foto %}
+          <img src="{{ noticia.path_foto|escape }}" alt="Foto: {{ noticia.titulo|escape }}">
+          {% else %}
+          <div class="home-news-no-image" aria-hidden="true"><i class="fa fa-newspaper"></i></div>
+          {% endif %}
+          <div class="home-news-copy">
+            <span class="home-news-date">{{ noticia.fechaFormateada|escape }}</span>
+            <h3>{{ noticia.titulo|escape }}</h3>
+            <p>{{ noticia.subtitulo|escape }}</p>
+            <span class="home-news-link">Leer todas las noticias <i class="fa fa-arrow-right" aria-hidden="true"></i></span>
+          </div>
+        </a>
+      </div>
+      {% endfor %}
+    </div>
+    {% if ultimasNoticias.length > 1 %}
+    <a class="carousel-control-prev" href="#carrusel-noticias" role="button" data-slide="prev" aria-label="Noticia anterior">
+      <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+    </a>
+    <a class="carousel-control-next" href="#carrusel-noticias" role="button" data-slide="next" aria-label="Noticia siguiente">
+      <span class="carousel-control-next-icon" aria-hidden="true"></span>
+    </a>
+    {% endif %}
+  </div>
 </section>
+{% endif %}
+
+{% if sponsors.length %}
+<section class="home-section home-sponsor-section" aria-label="Sponsors">
+  <div id="carrusel-sponsors-portada" class="carousel slide home-sponsor-carousel" data-ride="carousel" data-interval="8000" data-pause="false">
+    <div class="carousel-inner">
+      {% for sponsor in sponsors %}
+      <div class="carousel-item{% if loop.first %} active{% endif %}">
+        <img src="{{ sponsor.imagen_horizontal|escape }}" alt="" aria-hidden="true" loading="lazy">
+      </div>
+      {% endfor %}
+    </div>
+    {% if sponsors.length > 1 %}
+    <a class="carousel-control-prev" href="#carrusel-sponsors-portada" role="button" data-slide="prev" aria-label="Sponsor anterior">
+      <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+    </a>
+    <a class="carousel-control-next" href="#carrusel-sponsors-portada" role="button" data-slide="next" aria-label="Sponsor siguiente">
+      <span class="carousel-control-next-icon" aria-hidden="true"></span>
+    </a>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
 
 {% if partidosEnVivo.length %}
 <section class="home-section" aria-labelledby="partidos-en-vivo">

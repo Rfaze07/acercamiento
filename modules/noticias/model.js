@@ -8,8 +8,8 @@ exports.execQuery = (query, params) => {
 exports.getAll = () => {
     return queryMYSQL(`
         SELECT *
-        from noticias
-        ORDER BY fecha DESC
+        FROM noticias
+        ORDER BY fecha DESC, id DESC
     `, [])
 }
 
@@ -24,17 +24,17 @@ exports.getById = id => {
 
 exports.insert = o => {
     return queryMYSQL(`
-        INSERT INTO noticias (titulo, subtitulo, descripcion, fecha) 
-        VALUES (?, ?, ?, NOW())
-    `, [o.titulo, o.subtitulo, o.descripcion])
+        INSERT INTO noticias (titulo, subtitulo, descripcion, fecha, path_foto)
+        VALUES (?, ?, ?, NOW(), ?)
+    `, [o.titulo, o.subtitulo, o.descripcion, o.path_foto])
 }
 
 exports.update = o => {
     return queryMYSQL(`
         UPDATE noticias 
-        SET titulo=?, subtitulo=?, descripcion=? 
+        SET titulo=?, subtitulo=?, descripcion=?, path_foto=?
         WHERE id=?
-    `, [o.titulo, o.subtitulo, o.descripcion, o.id])
+    `, [o.titulo, o.subtitulo, o.descripcion, o.path_foto, o.id])
 }
 
 exports.delete = async id => {

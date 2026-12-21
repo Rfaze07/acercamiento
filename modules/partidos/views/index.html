@@ -237,16 +237,19 @@
                     partido.fase
                 ].filter(Boolean).join(' ')
                 let accionesHtml = `<button class="btn btn-round btn-sm btn-info" data-toggle="tooltip" data-placement="top" title="Planilla Digital" onclick="AbrirPlanillaDigital(${partido.id})"><i class="fa fa-clipboard-list"></i></button>`;
-                if (partido.estado === 0) {
+                if (partido.estado === 0
+                ) {
                     accionesHtml += `
                     {% if permisos.m == 1 %}
                     <button class="btn btn-round btn-sm btn-warning" data-accion="m" data-toggle="tooltip" data-placement="top" title="Modificar" onclick="ModalAccion('m',${partido.id})"><i class="fa fa-pen"></i></button>
                     {% endif %}
-                    {% if permisos.b == 1 %}
-                    <button class="btn btn-round btn-sm btn-danger" onclick="Eliminar(${partido.id})" data-toggle="tooltip" data-placement="top" title="Eliminar"><i class="fa fa-trash-alt"></i></button>
-                    {% endif %}
                     `
                 }
+                {% if permisos.b == 1 %}
+                if (partido.estado === 0 || {% if esDesarrollador %}true{% else %}false{% endif %}) {
+                    accionesHtml += `<button class="btn btn-round btn-sm btn-danger" onclick="Eliminar(${partido.id})" data-toggle="tooltip" data-placement="top" title="Eliminar"><i class="fa fa-trash-alt"></i></button>`;
+                }
+                {% endif %}
                 html += `
                     <tr>
                         <td>
@@ -388,7 +391,20 @@
         }).then(async result => {
             if (result.isConfirmed) {
                 $("#preloaderAPP").show();
-                let res = await $.post('/partidos/eliminar', { id })
+                let res
+                try {
+                    res = await $.post('/partidos/eliminar', { id })
+                } catch (error) {
+                    $("#preloaderAPP").hide()
+                    console.error('Error eliminando el partido:', error)
+                    const respuesta = error.responseJSON || {}
+                    await Swal.fire({
+                        icon: respuesta.icon || 'error',
+                        title: respuesta.title || 'Error',
+                        text: respuesta.text || 'No se pudo eliminar el partido.'
+                    })
+                    return
+                }
                 $("#preloaderAPP").hide();
                 Swal.fire({
                     type: res.type,

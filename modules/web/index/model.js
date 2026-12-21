@@ -55,6 +55,13 @@ exports.getProximosPartidos = () => consultaPartidos(
     "LIMIT 3"
 )
 
+exports.getUltimasNoticias = () => queryMYSQL(`
+    SELECT id, titulo, subtitulo, fecha, path_foto
+    FROM noticias
+    ORDER BY fecha DESC, id DESC
+    LIMIT 5
+`, [])
+
 exports.getResumen = () => queryMYSQL(`
     SELECT
         (SELECT COUNT(*) FROM torneos t

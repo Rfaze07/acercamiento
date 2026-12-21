@@ -2289,3 +2289,34 @@ SELECT 'Torneos', @menu_basquet_id, 'fa fa-trophy', p.id, 5
 FROM pantallas p
 WHERE p.ruta = '/torneos'
   AND NOT EXISTS (SELECT 1 FROM menuitems WHERE id_pantalla = p.id);
+
+CREATE TABLE IF NOT EXISTS sponsors (
+    id INT NOT NULL AUTO_INCREMENT,
+    nombre VARCHAR(100) NOT NULL,
+    imagen_vertical VARCHAR(300) NOT NULL,
+    imagen_horizontal VARCHAR(300) NOT NULL,
+    activo TINYINT(1) NOT NULL DEFAULT 1,
+    fecha_alta DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_sponsors_activo (activo)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+SET @pantalla_sponsors_id = (
+    SELECT id FROM pantallas
+    WHERE ruta = '/sponsors'
+    ORDER BY id
+    LIMIT 1
+);
+SET @pantalla_sponsors_id = COALESCE(@pantalla_sponsors_id, (
+    SELECT COALESCE(MAX(id), 0) + 1 FROM pantallas
+));
+
+INSERT INTO pantallas (id, titulo, ayuda, activa, ruta, nivel)
+SELECT @pantalla_sponsors_id, 'Sponsors', 'Administracion de sponsors y publicidad', 1, '/sponsors', 'Lista'
+WHERE NOT EXISTS (SELECT 1 FROM pantallas WHERE ruta = '/sponsors');
+
+INSERT INTO menuitems (titulo, parent, icono, id_pantalla, orden)
+SELECT 'Sponsors', @menu_basquet_id, 'fa fa-handshake', p.id, 6
+FROM pantallas p
+WHERE p.ruta = '/sponsors'
+  AND NOT EXISTS (SELECT 1 FROM menuitems WHERE id_pantalla = p.id);

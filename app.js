@@ -56,6 +56,7 @@ app.use(require("./modules/equipos/routes"));
 app.use(require("./modules/jugadores/routes"));
 app.use(require("./modules/partidos/routes"));
 app.use(require("./modules/noticias/routes"));
+app.use(require("./modules/sponsors/routes"));
 
 
 app.use(require("./modules/web/index/routes"));
@@ -63,6 +64,7 @@ app.use(require("./modules/web/competencias/routes"));
 app.use(require("./modules/web/equipos/routes"));
 app.use(require("./modules/web/partidos/routes"));
 app.use(require("./modules/web/noticias/routes"));
+app.use(require("./modules/web/sponsors/routes"));
 app.use(require("./modules/web/lideres/routes"));/*aca */
 
 
