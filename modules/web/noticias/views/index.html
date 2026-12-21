@@ -5,7 +5,7 @@
 {% block styles %}
 <style>
   .noticias-page {
-    max-width: 1000px;
+    max-width: 1200px;
     margin: 0 auto;
     padding: 2rem 1rem 1rem;
   }
@@ -32,18 +32,95 @@
 
   .noticias-lista {
     display: grid;
-    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 1.25rem;
+  }
+
+  .noticias-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 210px;
+    align-items: start;
+    gap: 1.25rem;
+  }
+
+  .sponsors-noticias {
+    position: sticky;
+    top: 1rem;
+    overflow: hidden;
+    border: 1px solid #e3e7ec;
+    border-radius: .8rem;
+    background: #fff;
+  }
+
+  .sponsors-noticias .carousel-item {
+    height: 320px;
+  }
+
+  .sponsors-noticias picture,
+  .sponsors-noticias img {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  .sponsors-noticias img {
+    object-fit: contain;
   }
 
   .noticia-card {
+    display: flex;
+    height: 100%;
+    overflow: hidden;
     border: 1px solid #e3e7ec;
-    border-left: 4px solid #c89b3c;
     border-radius: .9rem;
     background: #fff;
     box-shadow: 0 8px 26px rgba(20, 26, 34, .05);
+    transition: transform .2s ease, box-shadow .2s ease;
+  }
+
+  .noticia-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 32px rgba(20, 26, 34, .12);
+  }
+
+  .noticia-card-boton {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    border: 0;
+    padding: 0;
+    background: transparent;
+    color: inherit;
+    text-align: left;
+  }
+
+  .noticia-card-boton:focus-visible {
+    outline: 3px solid #c89b3c;
+    outline-offset: -3px;
+  }
+
+  .noticia-foto {
+    width: 100%;
+    height: 210px;
+    object-fit: cover;
+    background: #f1f2f4;
+  }
+
+  .noticia-sin-foto {
+    display: grid;
+    width: 100%;
+    height: 210px;
+    place-items: center;
+    background: linear-gradient(135deg, #161616, #3c3321);
+    color: #d3ad5a;
+    font-size: 2.5rem;
   }
 
   .noticia-contenido {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    width: 100%;
     padding: clamp(1.1rem, 4vw, 1.7rem);
   }
 
@@ -66,20 +143,45 @@
   }
 
   .noticia-subtitulo {
-    margin-bottom: .9rem;
+    margin-bottom: 1.1rem;
     color: #687380;
     font-size: .95rem;
     font-weight: 650;
     line-height: 1.5;
   }
 
-  .noticia-descripcion {
-    margin: 0;
+  .noticia-leer {
+    margin-top: auto;
+    color: #9b7428;
+    font-size: .82rem;
+    font-weight: 800;
+  }
+
+  .noticia-modal-imagen {
+    display: block;
+    width: 100%;
+    max-height: 55vh;
+    margin-bottom: 1.25rem;
+    border-radius: .6rem;
+    object-fit: contain;
+    background: #f1f2f4;
+  }
+
+  .noticia-modal-descripcion {
     color: #45505d;
-    font-size: .95rem;
-    line-height: 1.75;
+    font-size: .98rem;
+    line-height: 1.8;
     overflow-wrap: anywhere;
-    white-space: pre-line;
+  }
+
+  .noticia-modal-descripcion img {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .noticia-modal-descripcion a {
+    color: #8b671f;
+    text-decoration: underline;
   }
 
   .noticias-vacio {
@@ -97,6 +199,21 @@
       padding-left: .75rem;
     }
   }
+
+  @media (max-width: 767.98px) {
+    .noticias-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .sponsors-noticias {
+      position: static;
+      order: -1;
+    }
+
+    .sponsors-noticias .carousel-item {
+      height: 105px;
+    }
+  }
 </style>
 {% endblock %}
 
@@ -106,8 +223,43 @@
     <h1>{{ pagename }}</h1>
     <p>Noticias y novedades del Club Social y Deportivo La Emilia, dentro y fuera de la cancha.</p>
   </header>
-  <section class="noticias-lista" id="noticias-container" aria-live="polite"></section>
+  <div class="noticias-layout">
+    <section class="noticias-lista" id="noticias-container" aria-live="polite"></section>
+    {% if sponsors.length %}
+    <aside class="sponsors-noticias" aria-label="Sponsors">
+      <div id="carrusel-sponsors-noticias" class="carousel slide" data-ride="carousel" data-interval="8000" data-pause="false">
+        <div class="carousel-inner">
+          {% for sponsor in sponsors %}
+          <div class="carousel-item{% if loop.first %} active{% endif %}">
+            <picture>
+              <source media="(max-width: 767px)" srcset="{{ sponsor.imagen_horizontal|escape }}">
+              <img src="{{ sponsor.imagen_vertical|escape }}" alt="" aria-hidden="true" loading="lazy">
+            </picture>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </aside>
+    {% endif %}
+  </div>
 </main>
+
+<div class="modal fade" id="modalNoticia" tabindex="-1" role="dialog" aria-labelledby="modalNoticiaTitulo" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title h5" id="modalNoticiaTitulo"></h2>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Cerrar"><span aria-hidden="true">&times;</span></button>
+      </div>
+      <div class="modal-body">
+        <div class="noticia-fecha" id="modalNoticiaFecha"></div>
+        <img class="noticia-modal-imagen d-none" id="modalNoticiaImagen" alt="">
+        <div class="noticia-subtitulo" id="modalNoticiaSubtitulo"></div>
+        <div class="noticia-modal-descripcion" id="modalNoticiaDescripcion"></div>
+      </div>
+    </div>
+  </div>
+</div>
 {% endblock %}
 
 {% block scripts %}
@@ -122,18 +274,39 @@
 
   function construirNoticia(noticia) {
     const card = $('<article>').addClass('noticia-card');
+    const boton = $('<button type="button">').addClass('noticia-card-boton')
+      .attr('aria-label', `Abrir noticia: ${noticia.titulo || 'Noticia'}`)
+      .on('click', () => abrirNoticia(noticia));
     const contenido = $('<div>').addClass('noticia-contenido');
     const fecha = formatearFechaNoticia(noticia.fecha);
+    if (typeof noticia.path_foto === 'string' && noticia.path_foto.startsWith('/img/noticias/')) {
+      boton.append($('<img>').addClass('noticia-foto').attr('src', noticia.path_foto).attr('alt', ''));
+    } else {
+      boton.append($('<div>').addClass('noticia-sin-foto').attr('aria-hidden', 'true')
+        .append($('<i>').addClass('fa fa-newspaper')));
+    }
     if (fecha) contenido.append($('<div>').addClass('noticia-fecha').text(fecha));
     contenido.append($('<h2>').text(noticia.titulo || 'Noticia'));
     if (noticia.subtitulo) {
       contenido.append($('<div>').addClass('noticia-subtitulo').text(noticia.subtitulo));
     }
-    if (noticia.descripcion) {
-      contenido.append($('<p>').addClass('noticia-descripcion').text(noticia.descripcion));
-    }
-    card.append(contenido);
+    contenido.append($('<span>').addClass('noticia-leer').text('Leer noticia'));
+    boton.append(contenido);
+    card.append(boton);
     return card;
+  }
+
+  function abrirNoticia(noticia) {
+    $('#modalNoticiaTitulo').text(noticia.titulo || 'Noticia');
+    $('#modalNoticiaFecha').text(formatearFechaNoticia(noticia.fecha));
+    $('#modalNoticiaSubtitulo').text(noticia.subtitulo || '');
+    $('#modalNoticiaDescripcion').html(noticia.descripcion || '');
+    if (typeof noticia.path_foto === 'string' && noticia.path_foto.startsWith('/img/noticias/')) {
+      $('#modalNoticiaImagen').attr('src', noticia.path_foto).attr('alt', noticia.titulo || 'Foto de la noticia').removeClass('d-none');
+    } else {
+      $('#modalNoticiaImagen').removeAttr('src').addClass('d-none');
+    }
+    $('#modalNoticia').modal('show');
   }
 
   async function cargarNoticias() {

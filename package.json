@@ -24,7 +24,8 @@
     "node-schedule": "^2.1.1",
     "redis": "^4.6.15",
     "request": "^2.88.2",
-    "sharp": "^0.35.6",
+    "sanitize-html": "^2.19.0",
+    "sharp": "^0.34.5",
     "swig": "^1.4.2"
   },
   "devDependencies": {

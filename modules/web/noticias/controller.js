@@ -1,11 +1,18 @@
 const model = require('./model')
-const utils = require('../../../utils')
-const eventos = require("../../eventos/controller")
+const sponsorsModel = require('../sponsors/model')
+const sanitizarDescripcion = require('../../noticias/sanitizarDescripcion')
 
 exports.getLista = async (req, res) => {
     try {
+        let sponsors = []
+        try {
+            sponsors = await sponsorsModel.getActivos()
+        } catch (error) {
+            console.error('No se pudieron cargar los sponsors de noticias:', error)
+        }
         res.render('web/noticias/views/index', {
             pagename: "Noticias",
+            sponsors
         })
     }
     catch (error) {
@@ -16,7 +23,10 @@ exports.getLista = async (req, res) => {
 
 exports.getListaAjax = async (req, res) => {
     try {
-        const data = await model.getAll()
+        const data = (await model.getAll()).map(noticia => ({
+            ...noticia,
+            descripcion: sanitizarDescripcion(noticia.descripcion)
+        }))
         res.json({ status: true, data })
     }
     catch (error) {

@@ -7,7 +7,8 @@ exports.getLista = async (req, res) => {
     try {
         res.render('partidos/views/index', {
             pagename: "Partidos",
-            permisos: req.session.user.permisos
+            permisos: req.session.user.permisos,
+            esDesarrollador: !!req.session.user.developer
         })
     } catch (error) {
         console.log(error)
@@ -178,9 +179,14 @@ exports.postModificar = async (req, res) => {
 
 exports.postEliminar = async (req, res) => {
     try {
-        let result = await model.delete(req.body.id)
-        if(result.affectedRows == 0) return res.json({ status: false, icon: "error", title: "Error", text: "Hubo un error al procesar la solicitud" })
-        await eventos.insertarEvento({ usuario: req.session.user.id, tabla: "Rubros", acc: "b", registro: req.body.id })            
+        const resultado = await model.delete(req.body.id, !!req.session.user.developer)
+        if (resultado.status === 'not_found') {
+            return res.status(404).json({ status: false, icon: "error", title: "Error", text: "El partido no existe" })
+        }
+        if (resultado.status === 'forbidden') {
+            return res.status(403).json({ status: false, icon: "error", title: "Error", text: "Solo un desarrollador puede eliminar partidos iniciados o finalizados" })
+        }
+        await eventos.insertarEvento({ usuario: req.session.user.id, tabla: "Partidos", acc: "b", registro: req.body.id })
         return res.json({ status: true, icon: "success", title: "Éxito", text: "Solicitud procesada correctamente" })
     } catch (error) {
         console.log(error)

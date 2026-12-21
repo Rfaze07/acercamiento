@@ -1,0 +1,300 @@
+{% extends '../../template.html' %}
+
+{% block styles %}
+<style>
+    .sponsor-miniatura {
+        width: 100px;
+        height: 58px;
+        border: 1px solid #e5e7eb;
+        border-radius: .35rem;
+        background: #fff;
+        object-fit: contain;
+    }
+
+    .sponsor-miniatura-vertical {
+        width: 44px;
+        height: 64px;
+    }
+
+    .sponsor-previsualizacion {
+        display: block;
+        max-width: 100%;
+        max-height: 220px;
+        margin-top: .75rem;
+        border: 1px solid #e5e7eb;
+        border-radius: .5rem;
+        background: #f8f9fa;
+        object-fit: contain;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-toolbar">
+    <h2 class="page-title">{{ pagename }}</h2>
+    <div class="page-filters">
+        <input type="text" class="form-control form-control-sm" id="txtFiltro" placeholder="Buscar sponsor">
+        <div>
+            <label for="cmbActivoFiltro">Estado</label>
+            <select class="form-control form-control-sm selectpicker" id="cmbActivoFiltro" onchange="getLista()">
+                <option value="t">Todos</option>
+                <option value="1" selected>Activos</option>
+                <option value="0">Inactivos</option>
+            </select>
+        </div>
+        {% if permisos.a == 1 %}
+        <button type="button" id="btnNuevo" class="btn btn-sm btn-round btn-success" title="Nuevo sponsor">
+            <i class="fa fa-plus"></i>
+        </button>
+        {% endif %}
+    </div>
+</div>
+
+<div class="table-responsive page-table" id="tablaDatos">
+    <table class="table table-sm table-fix table-hover tableFixHead">
+        <thead>
+            <tr>
+                <th scope="col">Acciones</th>
+                <th scope="col">Nombre</th>
+                <th scope="col">Imagen vertical</th>
+                <th scope="col">Imagen horizontal</th>
+                <th scope="col">Estado</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</div>
+
+<div class="modal fade modal-m" data-backdrop="static" tabindex="-1" aria-hidden="true" id="modal">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modalLabel"></h5>
+                <button type="button" class="close" aria-label="Cerrar" onclick="CerrarModal()"><span>&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="nombre">Nombre del sponsor</label>
+                    <input type="text" class="form-control form-control-sm" id="nombre" maxlength="100">
+                </div>
+                <div class="row">
+                    <div class="form-group col-md-6">
+                        <label for="imagenVertical">Imagen vertical</label>
+                        <input type="file" class="form-control-file" id="imagenVertical" accept="image/jpeg,image/png,image/webp">
+                        <small class="form-text text-muted">JPG, PNG o WebP, hasta 8 MB. Orientación vertical.</small>
+                        <img id="previsualizacionVertical" class="sponsor-previsualizacion d-none" alt="Vista previa vertical">
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label for="imagenHorizontal">Imagen horizontal</label>
+                        <input type="file" class="form-control-file" id="imagenHorizontal" accept="image/jpeg,image/png,image/webp">
+                        <small class="form-text text-muted">JPG, PNG o WebP, hasta 8 MB. Orientación horizontal.</small>
+                        <img id="previsualizacionHorizontal" class="sponsor-previsualizacion d-none" alt="Vista previa horizontal">
+                    </div>
+                </div>
+                <div class="custom-control custom-switch">
+                    <input type="checkbox" class="custom-control-input" id="chbActivo" checked>
+                    <label class="custom-control-label" for="chbActivo">Activo</label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="CerrarModal()">Cancelar</button>
+                <button type="button" class="btn btn-success" id="btnAccion">Guardar</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const urlsPrevisualizacion = { vertical: null, horizontal: null }
+    const imagenesPersistidas = { vertical: null, horizontal: null }
+    const escaparSponsor = valor => $('<div>').text(valor == null ? '' : valor).html()
+    const esUrlImagenSponsor = valor => typeof valor === 'string' && valor.startsWith('/img/sponsors/')
+
+    const getLista = async () => {
+        $('#preloaderAPP').show()
+        try {
+            const res = await $.post('/sponsors/getListaAjax', { activo: $('#cmbActivoFiltro').val() })
+            let html = ''
+            if (res.status && res.data.length) {
+                for (const sponsor of res.data) {
+                    const id = Number(sponsor.id)
+                    html += `<tr>
+                        <td><div style="display:flex;gap:2px;">
+                            {% if permisos.m == 1 %}
+                            <button class="btn btn-round btn-sm btn-warning" title="Modificar" onclick="ModalAccion('m',${id})"><i class="fa fa-pen"></i></button>
+                            {% endif %}
+                            {% if permisos.b == 1 %}
+                            <button class="btn btn-round btn-sm btn-danger" title="Eliminar" onclick="Eliminar(${id})"><i class="fa fa-trash-alt"></i></button>
+                            {% endif %}
+                        </div></td>
+                        <td class="search">${escaparSponsor(sponsor.nombre)}</td>
+                        <td>${esUrlImagenSponsor(sponsor.imagen_vertical) ? `<img class="sponsor-miniatura sponsor-miniatura-vertical" src="${escaparSponsor(sponsor.imagen_vertical)}" alt="">` : '—'}</td>
+                        <td>${esUrlImagenSponsor(sponsor.imagen_horizontal) ? `<img class="sponsor-miniatura" src="${escaparSponsor(sponsor.imagen_horizontal)}" alt="">` : '—'}</td>
+                        <td>${Number(sponsor.activo) === 1 ? 'Activo' : 'Inactivo'}</td>
+                    </tr>`
+                }
+            } else {
+                html = `<tr><td colspan="5">${escaparSponsor(res.text || 'No hay sponsors cargados')}</td></tr>`
+            }
+            $('#tablaDatos tbody').html(html)
+        } catch (error) {
+            console.error('Error cargando sponsors:', error)
+            $('#tablaDatos tbody').html('<tr><td colspan="5">No se pudo cargar la lista de sponsors.</td></tr>')
+        } finally {
+            $('#preloaderAPP').hide()
+        }
+    }
+
+    const establecerPrevisualizacion = (orientacion, url) => {
+        const selector = orientacion === 'vertical' ? '#previsualizacionVertical' : '#previsualizacionHorizontal'
+        $(selector).toggleClass('d-none', !url)
+        if (url) $(selector).attr('src', url)
+        else $(selector).removeAttr('src')
+    }
+
+    const liberarPrevisualizacionesTemporales = () => {
+        for (const orientacion of ['vertical', 'horizontal']) {
+            if (!urlsPrevisualizacion[orientacion]) continue
+            URL.revokeObjectURL(urlsPrevisualizacion[orientacion])
+            urlsPrevisualizacion[orientacion] = null
+        }
+    }
+
+    const prepararNuevaAccion = () => {
+        liberarPrevisualizacionesTemporales()
+        imagenesPersistidas.vertical = null
+        imagenesPersistidas.horizontal = null
+        $('#nombre').val('')
+        $('#imagenVertical, #imagenHorizontal').val('')
+        $('#chbActivo').prop('checked', true)
+        establecerPrevisualizacion('vertical', '')
+        establecerPrevisualizacion('horizontal', '')
+    }
+
+    const ModalAccion = async (accion, id) => {
+        prepararNuevaAccion()
+        if (accion === 'a') {
+            $('#modalLabel').text('Nuevo sponsor')
+            $('#btnAccion').off('click').on('click', () => PostRegistro('a'))
+        } else {
+            $('#preloaderAPP').show()
+            try {
+                const res = await $.post('/sponsors/getByIdAjax', { id })
+                if (!res.status) throw new Error(res.text || 'No se pudo cargar el sponsor')
+                const sponsor = res.data
+                $('#nombre').val(sponsor.nombre)
+                $('#chbActivo').prop('checked', Number(sponsor.activo) === 1)
+                imagenesPersistidas.vertical = esUrlImagenSponsor(sponsor.imagen_vertical) ? sponsor.imagen_vertical : null
+                imagenesPersistidas.horizontal = esUrlImagenSponsor(sponsor.imagen_horizontal) ? sponsor.imagen_horizontal : null
+                establecerPrevisualizacion('vertical', imagenesPersistidas.vertical || '')
+                establecerPrevisualizacion('horizontal', imagenesPersistidas.horizontal || '')
+                $('#modalLabel').text('Modificar sponsor')
+                $('#btnAccion').off('click').on('click', () => PostRegistro('m', id))
+            } catch (error) {
+                const respuesta = error.responseJSON || {}
+                await Swal.fire({ icon: respuesta.icon || 'error', title: respuesta.title || 'Error', text: respuesta.text || error.message })
+                return
+            } finally {
+                $('#preloaderAPP').hide()
+            }
+        }
+        $('#modal').modal('show')
+    }
+
+    const PostRegistro = async (accion, id) => {
+        const body = new FormData()
+        body.append('nombre', $('#nombre').val())
+        body.append('activo', $('#chbActivo').prop('checked') ? '1' : '0')
+        const vertical = $('#imagenVertical')[0].files[0]
+        const horizontal = $('#imagenHorizontal')[0].files[0]
+        if (vertical) body.append('imagen_vertical', vertical)
+        if (horizontal) body.append('imagen_horizontal', horizontal)
+        const url = accion === 'a' ? '/sponsors/alta' : '/sponsors/modificar'
+        if (accion === 'm') body.append('id', id)
+
+        $('#preloaderAPP').show()
+        try {
+            const res = await $.ajax({ url, method: 'POST', data: body, processData: false, contentType: false })
+            $('#preloaderAPP').hide()
+            await Swal.fire({ icon: res.icon || (res.status ? 'success' : 'error'), title: res.title || (res.status ? 'Éxito' : 'Error'), text: res.text })
+            if (res.status) {
+                CerrarModal()
+                await getLista()
+            }
+        } catch (error) {
+            $('#preloaderAPP').hide()
+            console.error('Error guardando sponsor:', error)
+            const respuesta = error.responseJSON || {}
+            await Swal.fire({ icon: respuesta.icon || 'error', title: respuesta.title || 'Error', text: respuesta.text || 'No se pudo guardar el sponsor.' })
+        } finally {
+            $('#preloaderAPP').hide()
+        }
+    }
+
+    const Eliminar = async id => {
+        const confirmacion = await Swal.fire({
+            title: 'Eliminar sponsor',
+            text: '¿Desea eliminar este sponsor y sus imágenes?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Sí, eliminar',
+            cancelButtonText: 'Cancelar'
+        })
+        if (!confirmacion.isConfirmed) return
+        $('#preloaderAPP').show()
+        try {
+            const res = await $.post('/sponsors/eliminar', { id })
+            await Swal.fire({ icon: res.icon || (res.status ? 'success' : 'error'), title: res.title || (res.status ? 'Éxito' : 'Error'), text: res.text })
+            if (res.status) await getLista()
+        } catch (error) {
+            console.error('Error eliminando sponsor:', error)
+            const respuesta = error.responseJSON || {}
+            await Swal.fire({ icon: respuesta.icon || 'error', title: respuesta.title || 'Error', text: respuesta.text || 'No se pudo eliminar el sponsor.' })
+        } finally {
+            $('#preloaderAPP').hide()
+        }
+    }
+
+    const CerrarModal = () => {
+        $('#modal').modal('hide')
+        prepararNuevaAccion()
+    }
+
+    $('#imagenVertical, #imagenHorizontal').on('change', function () {
+        const orientacion = this.id === 'imagenVertical' ? 'vertical' : 'horizontal'
+        const file = this.files[0]
+        if (urlsPrevisualizacion[orientacion]) {
+            URL.revokeObjectURL(urlsPrevisualizacion[orientacion])
+            urlsPrevisualizacion[orientacion] = null
+        }
+        if (!file) {
+            establecerPrevisualizacion(orientacion, imagenesPersistidas[orientacion] || '')
+            return
+        }
+        if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size > 8 * 1024 * 1024) {
+            this.value = ''
+            establecerPrevisualizacion(orientacion, imagenesPersistidas[orientacion] || '')
+            return Swal.fire({
+                icon: 'warning',
+                title: 'Imagen no válida',
+                text: 'Seleccione una imagen JPG, PNG o WebP de hasta 8 MB.'
+            })
+        }
+        urlsPrevisualizacion[orientacion] = URL.createObjectURL(file)
+        establecerPrevisualizacion(orientacion, urlsPrevisualizacion[orientacion])
+    })
+
+    const Filtrar = () => {
+        const filtro = $('#txtFiltro').val().toUpperCase()
+        $('#tablaDatos tbody tr').each(function () {
+            $(this).toggle($(this).find('td.search').text().toUpperCase().includes(filtro))
+        })
+    }
+
+    $('#txtFiltro').on('input', Filtrar)
+    $('#btnNuevo').on('click', () => ModalAccion('a'))
+    $(document).ready(getLista)
+</script>
+{% endblock %}
